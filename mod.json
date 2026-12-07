@@ -1,0 +1,17 @@
+{
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "louiegmd.startpos_transfer",
+	"name": "Startpos Transfer",
+	"version": "v1.0.0",
+	"developer": "louiegmd",
+	"description": "Allows you to use the start positions from a startpos copy inside the main level that it is a copy of.",
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3"
+	}
+}
