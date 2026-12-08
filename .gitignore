@@ -26,6 +26,7 @@ CMakeUserPresets.json
 
 # MacOS
 .DS_Store/
+.DS_Store
 
 # Other
 .cache/

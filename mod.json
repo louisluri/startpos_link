@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0",
+	"geode": "6.1.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -13,5 +13,15 @@
 	"description": "Allows you to use the start positions from a startpos copy inside the main level that it is a copy of.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
+	},
+	"settings": {
+		"link-actions": {
+			"type": "button",
+			"name": "StartPos Links",
+			"description": "View and manage all saved level links.",
+			"buttons": {
+				"manage-links": "Manage All Stored Links"
+			}
+		}
 	}
 }
