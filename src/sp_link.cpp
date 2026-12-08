@@ -2,8 +2,10 @@
 
 #include <map>
 #include <sstream>
+#include <cmath>
 
 #include <Geode/Geode.hpp>
+#include <Geode/utils/general.hpp>
 
 using namespace geode::prelude;
 
@@ -25,13 +27,18 @@ namespace sp_link
         Mod::get()->setSavedValue("links", links);
     }
 
-    void unlink_level(int server_id) 
+    void unlink_level(const std::string& server_id)
     {
         auto links = get_links();
 
-        links.erase(std::to_string(server_id));
+        links.erase(server_id);
 
         Mod::get()->setSavedValue("links", links);
+    }
+
+    void unlink_level(int server_id)
+    {
+        unlink_level(std::to_string(server_id));
     }
 
     void clear_links()
@@ -77,7 +84,7 @@ namespace sp_link
         std::string value;
 
         while (std::getline(properties, key, ',') &&
-            std::getline(properties, value, ','))
+               std::getline(properties, value, ','))
         {
             if (key == "1") {return value == "31";}
         }
@@ -85,7 +92,56 @@ namespace sp_link
         return false;
     }
 
-    std::vector<std::string> get_startpos_strings(GJGameLevel* level)
+    std::optional<float> get_object_x(const std::string& object)
+    {
+        std::stringstream properties(object);
+
+        std::string key;
+        std::string value;
+
+        while (std::getline(properties, key, ',') &&
+               std::getline(properties, value, ','))
+        {
+            if (key == "2")
+            {
+                auto result = numFromString<float>(value);
+
+                if (!result.isOk()) {return std::nullopt;}
+
+                float x = result.unwrap();
+
+                if (std::isfinite(x)) {return x;}
+            }
+        }
+
+        return std::nullopt;
+    }
+
+    float get_max_x(const std::string& level_string)
+    {
+        std::stringstream stream(level_string);
+
+        std::string object;
+
+        float max_x = 0.f;
+
+        // skip level settings
+        std::getline(stream, object, ';');
+
+        while (std::getline(stream, object, ';'))
+        {
+            auto x = get_object_x(object);
+
+            if (x && *x > max_x)
+            {
+                max_x = *x;
+            }
+        }
+
+        return max_x;
+    }
+
+    std::vector<std::string> get_startpos_strings(GJGameLevel* level, float max_x)
     {
         std::vector<std::string> startpos_strings;
 
@@ -99,13 +155,17 @@ namespace sp_link
 
         std::string object;
 
-        // Skip level settings
+        // skip settings
         std::getline(stream, object, ';');
 
         while (std::getline(stream, object, ';'))
         {
             if (is_startpos(object))
             {
+                auto x = get_object_x(object);
+
+                if (!x || *x > max_x) {continue;}
+
                 startpos_strings.push_back(object);
             }
         }
@@ -115,7 +175,7 @@ namespace sp_link
 
     void replace_startpos_strings(std::string& level_string, GJGameLevel* local_level)
     {
-        auto startpos_strings = get_startpos_strings(local_level);
+        auto startpos_strings = get_startpos_strings(local_level, get_max_x(level_string));
 
         if (startpos_strings.empty() || level_string.empty()) {return;}
 
@@ -145,8 +205,6 @@ namespace sp_link
         }
 
         level_string = std::move(new_string);
-
-        log::info("Imported {} StartPos strings", startpos_strings.size());
     }
 
     std::string get_server_name(int server_id)

@@ -10,10 +10,23 @@
 	"name": "Startpos Link",
 	"version": "v1.0.0",
 	"developer": "louiegmd",
-	"description": "Allows you to use the start positions from a startpos copy inside the main level that it is a copy of.",
+	"description": "Lightweight mod that improves vanilla start positions for 2.209. Allows you to use the start positions from a startpos copy inside the main level that it is a copy of.",
+	"tags": ["gameplay", "utility", "enhancement"],
+	"links": {
+		"source": "https://github.com/louisluri/startpos_link"
+	},
+	"issues": {
+		"info": "Report bugs or request features on GitHub.",
+		"url": "https://github.com/louisluri/startpos_link/issues"
+	},
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	},
+	"resources": {
+        "sprites": [
+            "resources/logo.png"
+        ]
+    },
 	"settings": {
 		"link-actions": {
 			"type": "button",
@@ -22,6 +35,18 @@
 			"buttons": {
 				"manage-links": "Manage All Stored Links"
 			}
-		}
+		},
+		"all-online": {
+            "name": "All Online",
+            "description": "Makes every startpos on every level you play have the online setting toggled on.",
+            "type": "bool",
+            "default": true
+        },
+		"normal-mode-sp": {
+            "name": "Normal Mode Startpos",
+            "description": "Allows you to use start positions in online levels in normal mode, and use the vanilla startpos switcher in normal mode.",
+            "type": "bool",
+            "default": true
+        }
 	}
 }

@@ -2,6 +2,7 @@
 
 #include <map>
 #include <vector>
+#include <optional>
 
 #include <Geode/Geode.hpp>
 
@@ -16,6 +17,7 @@ namespace sp_link
     void link_level(int server_id, GJGameLevel* local_level);
 
     void unlink_level(int server_id);
+    void unlink_level(const std::string& server_id);
 
     void clear_links();
 
@@ -27,7 +29,11 @@ namespace sp_link
 
     bool is_startpos(const std::string& object);
 
-    std::vector<std::string> get_startpos_strings(GJGameLevel* level);
+    std::optional<float> get_object_x(const std::string& object);
+
+    float get_max_x(const std::string& level_string);
+
+    std::vector<std::string> get_startpos_strings(GJGameLevel* level, float max_x);
 
     void replace_startpos_strings(std::string& level_string, GJGameLevel* local_level);
 
