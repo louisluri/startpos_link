@@ -11,6 +11,8 @@ using namespace geode::prelude;
 
 namespace sp_link
 {
+    extern int pending_edit_id;
+    
     class LocalLevelSelector : public Popup
     {
     protected:
@@ -26,17 +28,23 @@ namespace sp_link
         ScrollLayer* scroll = nullptr;
 
         CCMenuItemSpriteExtra* unlink_button = nullptr;
+        ButtonSprite* unlink_sprite = nullptr;
 
+        CCMenuItemSpriteExtra* edit_button = nullptr;
+        CCSprite* edit_sprite = nullptr;
+
+        // GUI
         bool init(int server_id);
 
+        void add_level_group(const std::string& title, const std::vector<GJGameLevel*>& levels,
+            float& y, bool linked, bool link_saved, const std::string& group_id);
+
+        void add_level_row(GJGameLevel* level, float y, bool linked);
+
+        // FUNC
         void refresh_list();
 
         void queue_refresh();
-
-        void add_level_group(const std::string& title, const std::vector<GJGameLevel*>& levels,
-                            float& y, bool linked, bool link_saved, const std::string& group_id);
-
-        void add_level_row(GJGameLevel* level, float y, bool linked);
 
         void on_link(CCObject* sender);
 
@@ -53,6 +61,12 @@ namespace sp_link
         void on_previous_folder(CCObject* sender);
 
         void onClose(CCObject* sender) override;
+
+        void on_copy(CCObject* sender);
+
+        void on_confirm_copy(CCObject* sender);
+
+        void on_edit_linked(CCObject* sender);
 
     public:
 

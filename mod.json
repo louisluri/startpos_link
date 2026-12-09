@@ -47,6 +47,12 @@
             "description": "Allows you to use start positions in online levels in normal mode, and use the vanilla startpos switcher in normal mode.",
             "type": "bool",
             "default": true
+        },
+		"editor-shortcut": {
+            "name": "Editor Shortcut",
+            "description": "Adds a editor button to the pause menu and startpos link menu of the linked online level. Once in editor, pressing save and play will play the online level and reload your new start positions. Save and quit or quit will bring you to the custom levels info page, but then going back from there returns to the online levels page",
+            "type": "bool",
+            "default": true
         }
 	}
 }

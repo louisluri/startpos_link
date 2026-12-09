@@ -17,6 +17,7 @@ namespace sp_link
     void link_level(int server_id, GJGameLevel* local_level);
 
     void unlink_level(int server_id);
+    
     void unlink_level(const std::string& server_id);
 
     void clear_links();

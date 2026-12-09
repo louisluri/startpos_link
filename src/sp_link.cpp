@@ -83,8 +83,7 @@ namespace sp_link
         std::string key;
         std::string value;
 
-        while (std::getline(properties, key, ',') &&
-               std::getline(properties, value, ','))
+        while (std::getline(properties, key, ',') && std::getline(properties, value, ','))
         {
             if (key == "1") {return value == "31";}
         }
@@ -99,8 +98,7 @@ namespace sp_link
         std::string key;
         std::string value;
 
-        while (std::getline(properties, key, ',') &&
-               std::getline(properties, value, ','))
+        while (std::getline(properties, key, ',') && std::getline(properties, value, ','))
         {
             if (key == "2")
             {
@@ -147,9 +145,7 @@ namespace sp_link
 
         if (!level) {return startpos_strings;}
 
-        std::string level_string = ZipUtils::decompressString(
-            level->m_levelString, false, 11
-        );
+        std::string level_string = ZipUtils::decompressString(level->m_levelString, false, 11);
 
         std::stringstream stream(level_string);
 
@@ -184,12 +180,12 @@ namespace sp_link
         std::string object;
         std::string new_string;
 
-        // Preserve original level settings
+        // preserve original level settings
         std::getline(stream, new_string, ';');
 
         new_string += ';';
 
-        // Preserve everything except the original StartPos objects
+        // preserve everything except the original startpos objects
         while (std::getline(stream, object, ';'))
         {
             if (!object.empty() && !is_startpos(object))
@@ -198,7 +194,7 @@ namespace sp_link
             }
         }
 
-        // Append the imported StartPos objects
+        // append the imported startpos objects
         for (const auto& startpos : startpos_strings)
         {
             new_string += startpos + ';';

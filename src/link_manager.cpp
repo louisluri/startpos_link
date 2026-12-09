@@ -45,11 +45,8 @@ namespace sp_link
         scroll->setPosition(175, 125);
         scroll->setStealingTouches(true);
 
-        auto background = CCLayerColor::create(
-            ccc4(0, 0, 0, 65),
-            scroll->getContentSize().width,
-            scroll->getContentSize().height
-        );
+        auto background = CCLayerColor::create(ccc4(0, 0, 0, 65),scroll->getContentSize().width,
+            scroll->getContentSize().height);
 
         background->setID("link-manager-list-background"_spr);
 
@@ -87,10 +84,8 @@ namespace sp_link
 
         sprite->setScale(0.65f);
 
-        clear_button = CCMenuItemSpriteExtra::create(
-            sprite, this,
-            menu_selector(LinkManager::on_clear)
-        );
+        clear_button = CCMenuItemSpriteExtra::create(sprite, this,
+            menu_selector(LinkManager::on_clear));
 
         clear_button->setID("clear-all-button"_spr);
 
@@ -144,8 +139,7 @@ namespace sp_link
 
     void LinkManager::queue_refresh()
     {
-        Loader::get()->queueInMainThread(
-            [self = Ref<LinkManager>(this)]()
+        Loader::get()->queueInMainThread([self = Ref<LinkManager>(this)]()
             {
                 if (!self->getParent()) {return;}
 
@@ -232,10 +226,8 @@ namespace sp_link
 
         sprite->setScale(0.6f);
 
-        auto button = CCMenuItemSpriteExtra::create(
-            sprite, this,
-            menu_selector(LinkManager::on_unlink)
-        );
+        auto button = CCMenuItemSpriteExtra::create(sprite, this,
+            menu_selector(LinkManager::on_unlink));
 
         button->setID("row-action-button"_spr);
 
@@ -263,13 +255,9 @@ namespace sp_link
 
     void LinkManager::on_clear(CCObject* sender)
     {
-        auto popup = createQuickPopup(
-            "Clear All Links",
-            "Are you sure you want to remove all saved links?",
-            "Cancel",
-            "Clear",
-            [self = Ref<LinkManager>(this)](
-                FLAlertLayer* popup, bool confirmed)
+        auto popup = createQuickPopup("Clear All Links",
+            "Are you sure you want to remove all saved links?","Cancel","Clear",
+            [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed)
             {
                 if (!confirmed) {return;}
 
