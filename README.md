@@ -19,23 +19,6 @@ Link a local custom level to any online level and import its startpos objects wh
 
 - **Link Managment**: View and manage all active links in one place in the mod settings.
 
-## Screenshots
-
-### StartPos Link Menu Button (Level Info Page)
-![StartPos Link Menu Button](screenshots/startpos-link-menu-button.png)
-
-### StartPos Link Menu
-![StartPos Link Menu](screenshots/startpos-link-menu.png)
-
-### Editor Shortcut
-![Editor Shortcut](screenshots/editor-shortcut.png)
-
-### Mod Settings
-![Mod Settings](screenshots/mod-settings.png)
-
-### Link Manager
-![Link Manager](screenshots/link-manager.png)
-
 ## Compatability
 - Designed for classic mode levels, not available for platformer.
 - Compatible with Clean StartPos, providing additional startpos settings.
