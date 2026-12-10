@@ -6,7 +6,6 @@
 
 #include <Geode/modify/LevelInfoLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <Geode/modify/EditorPauseLayer.hpp>
 #include <Geode/modify/GameManager.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
@@ -20,7 +19,6 @@ using namespace geode::prelude;
 namespace sp_link
 {
     int pending_edit_id = -1;
-    bool exiting_editor = false;
     bool entering_linked_editor = false;
 }
 
@@ -191,18 +189,6 @@ class $modify(SPPauseLayer, PauseLayer)
     }
 };
 
-class $modify(SPEditorPauseLayer, EditorPauseLayer)
-{
-    void onExitEditor(CCObject* sender)
-    {
-        sp_link::exiting_editor = true;
-
-        EditorPauseLayer::onExitEditor(sender);
-
-        sp_link::exiting_editor = false;
-    }
-};
-
 class $modify(SPGameManager, GameManager)
 {
     static void onModify(auto& self)
@@ -212,18 +198,7 @@ class $modify(SPGameManager, GameManager)
 
     void returnToLastScene(GJGameLevel* level)
     {
-        if (sp_link::pending_edit_id != -1 && sp_link::exiting_editor)
-        {
-            int server_id = sp_link::pending_edit_id;
-            sp_link::pending_edit_id = -1;
-
-            if (level && level == sp_link::get_linked_level(server_id))
-            {
-                auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
-
-                if (online_level) {level = online_level;}
-            }
-        }
+        if (sp_link::pending_edit_id != -1) {sp_link::return_to_server(level);}
 
         GameManager::returnToLastScene(level);
     }
@@ -239,18 +214,7 @@ class $modify(SPPlayLayer, PlayLayer)
 
     bool init(GJGameLevel* level, bool dont_create_objects)
     {
-        if (sp_link::pending_edit_id != -1)
-        {
-            int server_id = sp_link::pending_edit_id;
-            sp_link::pending_edit_id = -1;
-
-            if (level && level == sp_link::get_linked_level(server_id))
-            {
-                auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
-
-                if (online_level) {level = online_level;}
-            }
-        }
+        if (sp_link::pending_edit_id != -1) {sp_link::return_to_server(level);}
 
         return PlayLayer::init(level, dont_create_objects);
     }

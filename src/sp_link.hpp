@@ -45,4 +45,6 @@ namespace sp_link
     bool is_copy(GJGameLevel* level, int server_id);
 
     void edit_linked(int server_id);
+
+    void return_to_server(GJGameLevel*& level);
 }

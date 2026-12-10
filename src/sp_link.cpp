@@ -237,4 +237,17 @@ namespace sp_link
             }
         );
     }
+
+    void return_to_server(GJGameLevel*& level)
+    {
+        int server_id = pending_edit_id;
+        pending_edit_id = -1;
+
+        if (level && level->m_levelType == GJLevelType::Editor && level == get_linked_level(server_id))
+        {
+            auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
+
+            if (online_level) {level = online_level;}
+        }
+    }
 }

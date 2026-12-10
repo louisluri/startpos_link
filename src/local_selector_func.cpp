@@ -287,10 +287,8 @@ namespace sp_link
     {
         if (!get_linked_level(server_id)) {return;}
 
-        int id = server_id;
-
         onClose(sender);
 
-        edit_linked(id);
+        edit_linked(server_id);
     }
 }
