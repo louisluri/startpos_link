@@ -5,11 +5,11 @@
 #include <Geode/Geode.hpp>
 
 #include <Geode/modify/LevelInfoLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EditorPauseLayer.hpp>
 #include <Geode/modify/GameManager.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
-#include <Geode/modify/PauseLayer.hpp>
 
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
@@ -111,11 +111,83 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
 
         sp_link::entering_linked_editor = false;
 
-        if (!m_level && !m_level->m_levelID) {return;}
+        if (!m_level && !m_level->m_levelID.value()) {return;}
 
         int server_id = m_level->m_levelID.value();
 
         sp_link::edit_linked(server_id);
+    }
+};
+
+class $modify(SPPauseLayer, PauseLayer)
+{
+    void customSetup()
+    {
+        PauseLayer::customSetup();
+
+        if (!Mod::get()->getSettingValue<bool>("editor-shortcut")) {return;}
+
+        auto play_layer = PlayLayer::get();
+
+        if (!play_layer || !play_layer->m_level) {return;}
+
+        auto level = play_layer->m_level;
+
+        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer() || 
+            level->m_levelID.value() <= 0) 
+        {
+            return;
+        }
+
+        int server_id = level->m_levelID.value();
+
+        if (!sp_link::get_linked_level(server_id)) {return;}
+
+        auto menu = getChildByIDRecursive("center-button-menu");
+
+        if (!menu) {return;}
+
+        auto sprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
+
+        if (!sprite) {return;}
+
+        sprite->setID("edit-linked-copy-sprite"_spr);
+        sprite->setScale(0.788f);
+
+        auto logo = CCSprite::create("logo.png"_spr);
+
+        if (!logo) {return;}
+
+        logo->setID("sp-link-logo"_spr);
+        logo->setScale(0.788f);
+
+        logo->setPosition(sprite->getContentSize() / 2);
+
+        sprite->addChild(logo, 1);
+
+        auto button = CCMenuItemSpriteExtra::create(sprite, this,
+            menu_selector(SPPauseLayer::on_edit_linked));
+
+        button->setID("edit-linked-copy-button"_spr);
+
+        menu->addChild(button, -1);
+
+        menu->updateLayout();
+    }
+
+    void on_edit_linked(CCObject* sender)
+    {
+        auto play_layer = PlayLayer::get();
+
+        if (!play_layer || !play_layer->m_level) {return;}
+
+        int server_id = play_layer->m_level->m_levelID.value();
+
+        if (!sp_link::get_linked_level(server_id)) {return;}
+
+        sp_link::entering_linked_editor = true;
+
+        PauseLayer::onQuit(sender);
     }
 };
 
@@ -133,6 +205,11 @@ class $modify(SPEditorPauseLayer, EditorPauseLayer)
 
 class $modify(SPGameManager, GameManager)
 {
+    static void onModify(auto& self)
+    {
+        (void)self.setHookPriorityPre("GameManager::returnToLastScene", Priority::Stub);
+    }
+
     void returnToLastScene(GJGameLevel* level)
     {
         if (sp_link::pending_edit_id != -1 && sp_link::exiting_editor)
@@ -154,6 +231,12 @@ class $modify(SPGameManager, GameManager)
 
 class $modify(SPPlayLayer, PlayLayer)
 {
+    static void onModify(auto& self)
+    {
+        (void)self.setHookPriorityPre("PlayLayer::init", Priority::Stub);
+        (void)self.setHookPriorityPre("PlayLayer::prepareCreateObjectsFromSetup", Priority::First);
+    }
+
     bool init(GJGameLevel* level, bool dont_create_objects)
     {
         if (sp_link::pending_edit_id != -1)
@@ -246,77 +329,5 @@ class $modify(SPBaseGameLayer, GJBaseGameLayer)
         }
         
         return GJBaseGameLayer::getStartPosObjectsForCurrentMode();
-    }
-};
-
-class $modify(SPPauseLayer, PauseLayer)
-{
-    void customSetup()
-    {
-        PauseLayer::customSetup();
-
-        if (!Mod::get()->getSettingValue<bool>("editor-shortcut")) {return;}
-
-        auto play_layer = PlayLayer::get();
-
-        if (!play_layer || !play_layer->m_level) {return;}
-
-        auto level = play_layer->m_level;
-
-        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer() || 
-            level->m_levelID.value() <= 0) 
-        {
-            return;
-        }
-
-        int server_id = level->m_levelID.value();
-
-        if (!sp_link::get_linked_level(server_id)) {return;}
-
-        auto menu = getChildByIDRecursive("center-button-menu");
-
-        if (!menu) {return;}
-
-        auto sprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
-
-        if (!sprite) {return;}
-
-        sprite->setID("edit-linked-copy-sprite"_spr);
-        sprite->setScale(0.788f);
-
-        auto logo = CCSprite::create("logo.png"_spr);
-
-        if (!logo) {return;}
-
-        logo->setID("sp-link-logo"_spr);
-        logo->setScale(0.788f);
-
-        logo->setPosition(sprite->getContentSize() / 2);
-
-        sprite->addChild(logo, 1);
-
-        auto button = CCMenuItemSpriteExtra::create(sprite, this,
-            menu_selector(SPPauseLayer::on_edit_linked));
-
-        button->setID("edit-linked-copy-button"_spr);
-
-        menu->addChild(button, -1);
-
-        menu->updateLayout();
-    }
-
-    void on_edit_linked(CCObject* sender)
-    {
-        auto play_layer = PlayLayer::get();
-
-        if (!play_layer || !play_layer->m_level) {return;}
-
-        int server_id = play_layer->m_level->m_levelID.value();
-
-        if (!sp_link::get_linked_level(server_id)) {return;}
-
-        sp_link::entering_linked_editor = true;
-
-        PauseLayer::onQuit(sender);
     }
 };
