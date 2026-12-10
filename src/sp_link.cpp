@@ -1,6 +1,5 @@
 #include "sp_link.hpp"
 
-#include <map>
 #include <sstream>
 #include <cmath>
 
@@ -231,9 +230,9 @@ namespace sp_link
 
                 if (!layer) {return;}
 
-                layer->onEdit(nullptr);
-
                 pending_edit_id = server_id;
+
+                layer->onEdit(nullptr);
             }
         );
     }
@@ -243,11 +242,16 @@ namespace sp_link
         int server_id = pending_edit_id;
         pending_edit_id = -1;
 
-        if (level && level->m_levelType == GJLevelType::Editor && level == get_linked_level(server_id))
-        {
-            auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
+        if (!level || level->m_levelType != GJLevelType::Editor) {return;}
 
-            if (online_level) {level = online_level;}
-        }
+        auto linked_level = get_linked_level(server_id);
+
+        if (!linked_level) {return;}
+
+        if (level->m_autoBackupID != linked_level->m_autoBackupID) {return;}
+
+        auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
+
+        if (online_level) {level = online_level;}
     }
 }

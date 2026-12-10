@@ -12,7 +12,6 @@
 
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
-#include <Geode/binding/GJGameLoadingLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -109,7 +108,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
 
         sp_link::entering_linked_editor = false;
 
-        if (!m_level && !m_level->m_levelID.value()) {return;}
+        if (!m_level || m_level->m_levelType == GJLevelType::Editor) {return;}
 
         int server_id = m_level->m_levelID.value();
 
@@ -177,7 +176,8 @@ class $modify(SPPauseLayer, PauseLayer)
     {
         auto play_layer = PlayLayer::get();
 
-        if (!play_layer || !play_layer->m_level) {return;}
+        if (!play_layer || !play_layer->m_level || 
+            play_layer->m_level->m_levelType == GJLevelType::Editor) {return;}
 
         int server_id = play_layer->m_level->m_levelID.value();
 

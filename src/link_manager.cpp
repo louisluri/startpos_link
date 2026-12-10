@@ -2,7 +2,6 @@
 #include "sp_link.hpp"
 
 #include <algorithm>
-#include <vector>
 
 #include <Geode/Geode.hpp>
 #include <Geode/ui/General.hpp>

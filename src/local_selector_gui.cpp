@@ -1,7 +1,6 @@
 #include "local_selector.hpp"
 #include "sp_link.hpp"
 
-#include <algorithm>
 #include <vector>
 
 #include <Geode/Geode.hpp>

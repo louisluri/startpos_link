@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vector>
-
 #include <Geode/Geode.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/ui/Popup.hpp>

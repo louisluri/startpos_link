@@ -6,7 +6,6 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/ui/General.hpp>
-#include <Geode/binding/EditLevelLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -287,8 +286,10 @@ namespace sp_link
     {
         if (!get_linked_level(server_id)) {return;}
 
+        int id = server_id;
+
         onClose(sender);
 
-        edit_linked(server_id);
+        edit_linked(id);
     }
 }
