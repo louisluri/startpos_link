@@ -10,6 +10,8 @@ using namespace geode::prelude;
 
 namespace sp_link
 {
+    extern int pending_edit_id;
+    
     using LevelLinks = std::map<std::string, std::string>;
 
     LevelLinks get_links();
@@ -41,4 +43,6 @@ namespace sp_link
     std::string get_server_name(int server_id);
 
     bool is_copy(GJGameLevel* level, int server_id);
+
+    void edit_linked(int server_id);
 }

@@ -52,7 +52,7 @@
         },
 		"editor-shortcut": {
             "name": "Editor Shortcut",
-            "description": "Adds a editor button to the pause menu and startpos link menu of the linked online level. Once in editor, pressing save and play will play the online level and reload your new start positions. Save and quit or quit will bring you to the custom levels info page, but then going back from there returns to the online levels page",
+            "description": "Adds a editor button to the pause menu and startpos link menu of the linked online level. Once in editor, pressing save and play will play the online level and reload your new start positions. Save and exit or exit will return you to the online level page",
             "type": "bool",
             "default": true
         }

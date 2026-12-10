@@ -7,7 +7,7 @@ Link a local custom level to any online level and import its startpos objects wh
 ## Features
 - **Startpos Linking**: Adds the startpos link menu to each classic mode level info page. Link or unlink the current online level to any of your local custom levels and those start positions will be available when playing the online level.
 
-- **Editor Shortcuts**: Adds editor shortcuts to the startpos link menu and the pause menu when in the linked online level. Go straight to the editor in the local level to update start positions and return straight back to the online level with save and play! All local startpos changes will be reloaded! *Can disable in mod settings.*
+- **Editor Shortcuts**: Adds editor shortcuts to the startpos link menu and the pause menu when in the linked online level. Go straight to the editor in the local level to update start positions and return straight back to the online level with save and play or exit! All local startpos changes will be reloaded! *Can disable in mod settings.*
 
 - **Copy and link**: Create and link a local copy of any online level (Even levels that have copying disabled) from the startpos link menu.
 

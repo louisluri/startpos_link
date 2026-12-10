@@ -11,8 +11,6 @@ using namespace geode::prelude;
 
 namespace sp_link
 {
-    extern int pending_edit_id;
-    
     class LocalLevelSelector : public Popup
     {
     protected:

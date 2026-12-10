@@ -218,4 +218,23 @@ namespace sp_link
 
         return level->m_originalLevel.value() == server_id || level->m_buildStats.m_originalLevelID == server_id;
     }
+
+    void edit_linked(int server_id)
+    {
+        Loader::get()->queueInMainThread([server_id]()
+            {
+                auto local_level = get_linked_level(server_id);
+
+                if (!local_level) {return;}
+
+                auto layer = EditLevelLayer::create(local_level);
+
+                if (!layer) {return;}
+
+                layer->onEdit(nullptr);
+
+                pending_edit_id = server_id;
+            }
+        );
+    }
 }

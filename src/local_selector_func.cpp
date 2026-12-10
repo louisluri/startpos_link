@@ -291,20 +291,6 @@ namespace sp_link
 
         onClose(sender);
 
-        Loader::get()->queueInMainThread([id]()
-            {
-                auto local_level = get_linked_level(id);
-
-                if (!local_level) {return;}
-
-                auto layer = EditLevelLayer::create(local_level);
-
-                if (!layer) {return;}
-
-                sp_link::pending_edit_id = id;
-
-                layer->onEdit(nullptr);
-            }
-        );
+        edit_linked(id);
     }
 }
