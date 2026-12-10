@@ -25,7 +25,6 @@ namespace sp_link
 
         setTitle(get_server_name(server_id) + " StartPos Links");
 
-        // Create the scrollable list
         scroll = ScrollLayer::create(CCSize(310, 130)); 
         
         scroll->setID("local-selector-scroll"_spr); 
@@ -47,7 +46,6 @@ namespace sp_link
 
         m_mainLayer->addChild(scroll);
 
-        // add borders
         auto borders = ListBorders::create(); 
         
         borders->setID("local-selector-list-borders"_spr);
@@ -248,7 +246,6 @@ namespace sp_link
 
         scroll->m_contentLayer->addChild(background, -1);
 
-        // add separator
         auto separator = CCLayerColor::create(ccc4(255, 255, 255, 35), 300.f, 1.f);
 
         separator->setID(row_id + "-separator");
@@ -259,7 +256,6 @@ namespace sp_link
 
         scroll->m_contentLayer->addChild(separator);
 
-        // Level name
         CCLabelBMFont* label = nullptr;
 
         if (!level)
@@ -290,7 +286,6 @@ namespace sp_link
 
         row->addChild(label);
 
-        // Link or unlink button
         auto sprite = ButtonSprite::create(linked ? "Unlink" : "Link");
 
         sprite->setID("row-action-sprite"_spr);

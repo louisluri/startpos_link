@@ -58,7 +58,6 @@ namespace sp_link
 
         m_mainLayer->addChild(scroll);
 
-        // add borders
         auto borders = ListBorders::create();
 
         borders->setID("link-manager-list-borders"_spr);
@@ -68,7 +67,6 @@ namespace sp_link
 
         m_mainLayer->addChild(borders);
 
-        // Create the bottom menu
         auto menu = CCMenu::create();
 
         menu->setID("link-manager-bottom-menu"_spr);
@@ -174,7 +172,6 @@ namespace sp_link
 
         scroll->m_contentLayer->addChild(background, -1);
 
-        // add separator
         auto separator = CCLayerColor::create(ccc4(255, 255, 255, 35), 300.f, 1.f);
 
         separator->setID(row_id + "-separator");
@@ -185,12 +182,10 @@ namespace sp_link
 
         scroll->m_contentLayer->addChild(separator);
 
-        // Find the linked local level
         auto local_level = find_local_level(local_id);
 
         std::string local_name = local_level ? local_level->m_levelName.c_str() : "Missing Local Level";
 
-        // Server level ID
         auto result = numFromString<int>(server_id);
         std::string server_name = result.isOk() ? get_server_name(result.unwrap()) : "Unknown Level";
 
@@ -219,7 +214,6 @@ namespace sp_link
 
         row->addChild(local_label);
 
-        // Unlink button
         auto sprite = ButtonSprite::create("Unlink");
 
         sprite->setID("row-action-sprite"_spr);
