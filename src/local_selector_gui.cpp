@@ -72,13 +72,22 @@ namespace sp_link
 
         left_sprite->setScale(0.5f);
         right_sprite->setScale(0.5f);
+
         right_sprite->setFlipX(true);
 
-        auto left_button = CCMenuItemSpriteExtra::create(left_sprite, this,
-            menu_selector(LocalLevelSelector::on_previous_folder)); 
+        auto left_button = CCMenuItemExt::createSpriteExtra(left_sprite,
+            [this](CCMenuItemSpriteExtra*) 
+            {
+                this->change_folder(-1);
+            }
+        );
 
-        auto right_button = CCMenuItemSpriteExtra::create(right_sprite, this,
-            menu_selector(LocalLevelSelector::on_next_folder)); 
+        auto right_button = CCMenuItemExt::createSpriteExtra(left_sprite,
+            [this](CCMenuItemSpriteExtra*) 
+            {
+                this->change_folder(1);
+            }
+        ); 
         
         left_button->setID("previous-folder-button"_spr);
         right_button->setID("next-folder-button"_spr);
@@ -103,26 +112,44 @@ namespace sp_link
         unlink_sprite->setID("unlink-current-sprite"_spr);
         unlink_sprite->setScale(0.65f);
 
-        unlink_button = CCMenuItemSpriteExtra::create(unlink_sprite, this,
-            menu_selector(LocalLevelSelector::on_unlink)); 
+        unlink_button = CCMenuItemExt::createSpriteExtra(unlink_sprite,
+            [this](CCMenuItemSpriteExtra*) 
+            {
+                this->on_unlink();
+            }
+        );
         
         unlink_button->setID("unlink-current-button"_spr);
         unlink_button->setPosition(175, 25);
 
-        menu->addChild(unlink_button);
+        bottom_menu->addChild(unlink_button);
 
         auto copy_sprite = CCSprite::createWithSpriteFrameName("GJ_duplicateBtn_001.png");
 
         copy_sprite->setID("create-copy-sprite"_spr);
         copy_sprite->setScale(0.7f);
 
-        auto copy_button = CCMenuItemSpriteExtra::create(copy_sprite, this,
-            menu_selector(LocalLevelSelector::on_confirm_copy));
+        auto copy_button = CCMenuItemExt::createSpriteExtra(copy_sprite,
+            [this](CCMenuItemSpriteExtra*) 
+            {
+                auto popup = createQuickPopup("Copy Level",
+                    "Create a local copy of this level and link it?", "Cancel", "Copy",
+                    [self = Ref<LocalLevelSelector>(this)](FLAlertLayer* popup, bool confirmed)
+                    {
+                        if (!confirmed) {return;}
+
+                        self->on_copy();
+                    }
+                );
+
+                popup->setID("copy-confirmation-popup"_spr);
+            }
+        );
 
         copy_button->setID("create-copy-button"_spr);
         copy_button->setPosition(320, 25);
 
-        menu->addChild(copy_button);
+        bottom_menu->addChild(copy_button);
 
         if (Mod::get()->getSettingValue<bool>("editor-shortcut"))
         {
@@ -131,13 +158,21 @@ namespace sp_link
             edit_sprite->setID("edit-linked-copy-sprite"_spr);
             edit_sprite->setScale(0.4f);
 
-            edit_button = CCMenuItemSpriteExtra::create(edit_sprite, this,
-                menu_selector(LocalLevelSelector::on_edit_linked));
+            edit_button = CCMenuItemExt::createSpriteExtra(edit_sprite,
+                [this](CCMenuItemSpriteExtra* sender) 
+                {
+                    if (!get_linked_level(this->server_id)) {return;}
+
+                    onClose(sender);
+
+                    edit_linked(this->server_id);
+                }
+            );
 
             edit_button->setID("edit-linked-copy-button"_spr);
             edit_button->setPosition(30, 25);
 
-            menu->addChild(edit_button);
+            bottom_menu->addChild(edit_button);
         }
 
         refresh_list();
@@ -262,26 +297,27 @@ namespace sp_link
         sprite->setScale(0.6f);
 
         CCMenuItemSpriteExtra* button = nullptr;
-        
         if (linked)
         {
-            button = CCMenuItemSpriteExtra::create(sprite, this,
-                menu_selector(LocalLevelSelector::on_unlink));
+            button = CCMenuItemExt::createSpriteExtra(sprite,
+                [this](CCMenuItemSpriteExtra*) 
+                {
+                    this->on_unlink();
+                }
+            );
         }
         else
         {
-            button = CCMenuItemSpriteExtra::create(sprite, this,
-                menu_selector(LocalLevelSelector::on_link));
+            button = CCMenuItemExt::createSpriteExtra(sprite,
+                [this, level](CCMenuItemSpriteExtra*) 
+                {
+                    link_level(this->server_id, level);
+                    this->queue_refresh();
+                }
+            );
         }
 
         button->setID("row-action-button"_spr);
-
-        if (level)
-        {
-            button->setUserObject(CCString::create(level->m_autoBackupID.c_str()));
-            button->setEnabled(!level->m_autoBackupID.empty());
-        }
-
         button->setPosition(270, row_height / 2);
 
         row->addChild(button);

@@ -113,25 +113,15 @@ namespace sp_link
 
     void LocalLevelSelector::queue_refresh()
     {
-        Loader::get()->queueInMainThread([self = Ref<LocalLevelSelector>(this)]()
+        Loader::get()->queueInMainThread(
+            [self = Ref<LocalLevelSelector>(this)]()
             {
                 self->refresh_list();
             }
         );
     }
-
-    void LocalLevelSelector::on_link(CCObject* sender)
-    {
-        auto button = static_cast<CCMenuItemSpriteExtra*>(sender);
-        auto local_id = static_cast<CCString*>(button->getUserObject());
-
-        auto local_level = find_local_level(local_id->getCString());
-
-        link_level(server_id, local_level);
-        queue_refresh();
-    }
-
-    void LocalLevelSelector::on_unlink(CCObject* sender)
+    
+    void LocalLevelSelector::on_unlink()
     {
         unlink_level(server_id);
         queue_refresh();
@@ -211,16 +201,6 @@ namespace sp_link
         queue_refresh();
     }
 
-    void LocalLevelSelector::on_next_folder(CCObject* sender)
-    {
-        change_folder(1);
-    }
-
-    void LocalLevelSelector::on_previous_folder(CCObject* sender)
-    {
-        change_folder(-1);
-    }
-
     void LocalLevelSelector::onClose(CCObject* sender)
     {
         if (on_close) {on_close();}
@@ -242,29 +222,5 @@ namespace sp_link
         link_level(server_id, local_level);
 
         queue_refresh();
-    }
-
-    void LocalLevelSelector::on_confirm_copy(CCObject* sender)
-    {
-        auto popup = createQuickPopup("Copy Level",
-            "Create a local copy of this level and link it?", "Cancel", "Copy",
-            [self = Ref<LocalLevelSelector>(this)](FLAlertLayer* popup, bool confirmed)
-            {
-                if (!confirmed) {return;}
-
-                self->on_copy();
-            }
-        );
-
-        popup->setID("copy-confirmation-popup"_spr);
-    }
-
-    void LocalLevelSelector::on_edit_linked(CCObject* sender)
-    {
-        if (!get_linked_level(server_id)) {return;}
-
-        onClose(sender);
-
-        edit_linked(server_id);
     }
 }

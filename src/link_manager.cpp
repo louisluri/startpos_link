@@ -42,7 +42,7 @@ namespace sp_link
         scroll->setPosition(175, 125);
         scroll->setStealingTouches(true);
 
-        auto background = CCLayerColor::create(ccc4(0, 0, 0, 65),scroll->getContentSize().width,
+        auto background = CCLayerColor::create(ccc4(0, 0, 0, 65), scroll->getContentSize().width,
             scroll->getContentSize().height);
 
         background->setID("link-manager-list-background"_spr);
@@ -72,13 +72,29 @@ namespace sp_link
         sprite->setID("clear-all-sprite"_spr);
         sprite->setScale(0.65f);
 
-        clear_button = CCMenuItemSpriteExtra::create(sprite, this,
-            menu_selector(LinkManager::on_clear));
+        clear_button = CCMenuItemExt::createSpriteExtra(sprite, 
+            [this](CCMenuItemSpriteExtra*)
+            {
+                auto popup = createQuickPopup("Clear All Links",
+                    "Are you sure you want to remove all saved links?","Cancel","Clear",
+                    [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed)
+                    {
+                        if (!confirmed) {return;}
+
+                        clear_links();
+
+                        self->queue_refresh();
+                    }
+                );
+
+                popup->setID("clear-links-confirmation"_spr);
+            }
+        );
 
         clear_button->setID("clear-all-button"_spr);
         clear_button->setPosition(175, 25);
 
-        menu->addChild(clear_button);
+        bottom_menu->addChild(clear_button);
 
         refresh_list();
 
@@ -122,7 +138,8 @@ namespace sp_link
 
     void LinkManager::queue_refresh()
     {
-        Loader::get()->queueInMainThread([self = Ref<LinkManager>(this)]()
+        Loader::get()->queueInMainThread(
+            [self = Ref<LinkManager>(this)]()
             {
                 self->refresh_list();
             }
@@ -187,42 +204,21 @@ namespace sp_link
         sprite->setID("row-action-sprite"_spr);
         sprite->setScale(0.6f);
 
-        auto button = CCMenuItemSpriteExtra::create(sprite, this,
-            menu_selector(LinkManager::on_unlink));
+        auto button = CCMenuItemExt::createSpriteExtra(sprite,
+            [this, server_id](CCMenuItemSpriteExtra*) 
+            {
+                unlink_level(server_id);
+
+                this->queue_refresh();
+            }
+        );
+
 
         button->setID("row-action-button"_spr);
-        button->setUserObject(CCString::create(server_id.c_str()));
         button->setPosition(270, row_height / 2);
 
         row->addChild(button);
 
         scroll->m_contentLayer->addChild(row);
-    }
-
-    void LinkManager::on_unlink(CCObject* sender)
-    {
-        auto button = static_cast<CCMenuItemSpriteExtra*>(sender);
-        auto server_id = static_cast<CCString*>(button->getUserObject());
-
-        unlink_level(std::string(server_id->getCString()));
-
-        queue_refresh();
-    }
-
-    void LinkManager::on_clear(CCObject* sender)
-    {
-        auto popup = createQuickPopup("Clear All Links",
-            "Are you sure you want to remove all saved links?","Cancel","Clear",
-            [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed)
-            {
-                if (!confirmed) {return;}
-
-                clear_links();
-
-                self->queue_refresh();
-            }
-        );
-
-        popup->setID("clear-links-confirmation"_spr);
     }
 }

@@ -47,9 +47,7 @@ namespace sp_link
 
         void queue_refresh();
 
-        void on_link(CCObject* sender);
-
-        void on_unlink(CCObject* sender);
+        void on_unlink();
 
         void load_folders();
 
@@ -57,17 +55,9 @@ namespace sp_link
 
         void change_folder(int direction);
 
-        void on_next_folder(CCObject* sender);
-
-        void on_previous_folder(CCObject* sender);
-
         void onClose(CCObject* sender) override;
 
         void on_copy();
-
-        void on_confirm_copy(CCObject* sender);
-
-        void on_edit_linked(CCObject* sender);
 
     public:
 

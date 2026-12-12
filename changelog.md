@@ -10,5 +10,3 @@
 - Added an option to override the online setting for all StartPos objects.
 - Added folder filtering and local link suggestions.
 - Added link manager in mod settings.
-- Compatible with Clean StartPos.
-- Compatible with Death Tracker.

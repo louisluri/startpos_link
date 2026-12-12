@@ -26,10 +26,6 @@ namespace sp_link
 
         void add_link_row(const std::string& server_id, const std::string& local_id, float y);
 
-        void on_unlink(CCObject* sender);
-
-        void on_clear(CCObject* sender);
-
     public:
 
         static LinkManager* create();

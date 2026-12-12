@@ -53,11 +53,30 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
             CircleBaseSize::Medium);
 
         sprite->setID("sp-link-icon"_spr);
-        sprite->setScale(1.0f);
         sprite->setTopRelativeScale(1.1f);
 
-        auto button = CCMenuItemSpriteExtra::create(sprite, this,
-            menu_selector(SPLevelInfoLayer::open_link_popup));
+        auto button = CCMenuItemExt::createSpriteExtra(sprite, 
+            [this](CCMenuItemSpriteExtra* sender)
+            {
+                int server_id = m_level->m_levelID.value();
+
+                auto popup = sp_link::LocalLevelSelector::create(server_id);
+
+                popup->on_close = [button = Ref<CCMenuItemSpriteExtra>(sender), server_id]()
+                {
+                    auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
+                        sp_link::has_link(server_id) ? CircleBaseColor::Green : CircleBaseColor::Gray,
+                        CircleBaseSize::Medium);
+
+                    sprite->setID("sp-link-icon"_spr);
+                    sprite->setTopRelativeScale(1.1f);
+
+                    button->setSprite(sprite);
+                };
+
+                popup->show();
+            }
+        );
 
         button->setID("sp-link-button"_spr);
 
@@ -68,30 +87,6 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
         return true;
     }
 
-    void open_link_popup(CCObject* sender)
-    {
-        auto button = static_cast<CCMenuItemSpriteExtra*>(sender);
-
-        int server_id = m_level->m_levelID.value();
-
-        auto popup = sp_link::LocalLevelSelector::create(server_id);
-
-        popup->on_close = [button = Ref(button), server_id]()
-        {
-            auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
-                sp_link::has_link(server_id) ? CircleBaseColor::Green : CircleBaseColor::Gray,
-                CircleBaseSize::Medium);
-
-            sprite->setID("sp-link-icon"_spr);
-            sprite->setScale(1.0f);
-            sprite->setTopRelativeScale(1.1f);
-
-            button->setSprite(sprite);
-        };
-
-        popup->show();
-    }
-
     void onEnterTransitionDidFinish()
     {
         LevelInfoLayer::onEnterTransitionDidFinish();
@@ -99,8 +94,6 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
         if (!sp_link::entering_linked_editor) {return;}
 
         sp_link::entering_linked_editor = false;
-
-        if (m_level->m_levelType == GJLevelType::Editor) {return;}
 
         int server_id = m_level->m_levelID.value();
 
@@ -116,8 +109,7 @@ class $modify(SPPauseLayer, PauseLayer)
 
         if (!Mod::get()->getSettingValue<bool>("editor-shortcut")) {return;}
 
-        auto play_layer = PlayLayer::get();
-        auto level = play_layer->m_level;
+        auto level = PlayLayer::get()->m_level;
 
         if (level->m_levelType == GJLevelType::Editor || level->isPlatformer()) 
         {
@@ -143,30 +135,20 @@ class $modify(SPPauseLayer, PauseLayer)
 
         sprite->addChild(logo, 1);
 
-        auto button = CCMenuItemSpriteExtra::create(sprite, this,
-            menu_selector(SPPauseLayer::on_edit_linked));
+        auto button = CCMenuItemExt::createSpriteExtra(sprite, 
+            [this](CCMenuItemSpriteExtra* sender)
+            {
+                sp_link::entering_linked_editor = true;
+
+                PauseLayer::onQuit(sender);
+            }
+        );
 
         button->setID("edit-linked-copy-button"_spr);
 
         menu->addChild(button, -1);
 
         menu->updateLayout();
-    }
-
-    void on_edit_linked(CCObject* sender)
-    {
-        auto play_layer = PlayLayer::get();
-        auto level = play_layer->m_level;
-
-        if (level->m_levelType == GJLevelType::Editor) {return;}
-
-        int server_id = level->m_levelID.value();
-
-        if (!sp_link::get_linked_level(server_id)) {return;}
-
-        sp_link::entering_linked_editor = true;
-
-        PauseLayer::onQuit(sender);
     }
 };
 
@@ -236,12 +218,8 @@ class $modify(SPBaseGameLayer, GJBaseGameLayer)
     CCArray* getStartPosObjectsForCurrentMode()
     {
         // only affect normal mode in non editor levels
-        if (m_level->m_levelType == GJLevelType::Editor || m_isPracticeMode)
-        {
-            return GJBaseGameLayer::getStartPosObjectsForCurrentMode();
-        }
-
-        if (Mod::get()->getSettingValue<bool>("normal-mode-sp"))
+        if (m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode &&
+            Mod::get()->getSettingValue<bool>("normal-mode-sp"))
         {
             auto startpos_objects = CCArray::create();
 

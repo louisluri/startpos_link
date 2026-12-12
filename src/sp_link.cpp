@@ -214,7 +214,7 @@ namespace sp_link
     std::string get_server_name(std::string server_id)
     {
         auto result = numFromString<int>(server_id);
-        
+
         return result.isOk() ? get_server_name(result.unwrap()) : "Unknown Level";
     }
 
@@ -227,7 +227,8 @@ namespace sp_link
 
     void edit_linked(int server_id)
     {
-        Loader::get()->queueInMainThread([server_id]()
+        Loader::get()->queueInMainThread(
+            [server_id]()
             {
                 auto local_level = get_linked_level(server_id);
 
