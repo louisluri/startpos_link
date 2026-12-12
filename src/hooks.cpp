@@ -17,19 +17,19 @@ using namespace geode::prelude;
 
 namespace sp_link
 {
-    int pending_edit_id = -1;
+    int pending_return_id = -1;
     bool entering_linked_editor = false;
 }
 
 $execute
 {
-    ButtonSettingPressedEventV3(Mod::get(), "link-actions").listen([](std::string_view button_id)
+    ButtonSettingPressedEventV3(Mod::get(), "link-actions").listen([](auto button_key)
         {
-            if (button_id == "manage-links")
+            if (button_key == "manage-links")
             {
                 auto popup = sp_link::LinkManager::create();
 
-                if (popup) {popup->show();}
+                popup->show();
             }
         }
     ).leak();
@@ -41,21 +41,18 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
     {
         if (!LevelInfoLayer::init(level, challenge)) {return false;}
 
-        if (level->m_levelID.value() <= 0 || level->isPlatformer()) 
+        if (m_level->m_levelType == GJLevelType::Editor || level->isPlatformer()) 
         {
             return true;
         }
 
         auto menu = getChildByID("left-side-menu");
 
-        if (!menu) {return true;}
-
         auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
             sp_link::has_link(m_level->m_levelID.value()) ? CircleBaseColor::Green : CircleBaseColor::Gray,
             CircleBaseSize::Medium);
 
         sprite->setID("sp-link-icon"_spr);
-
         sprite->setScale(1.0f);
         sprite->setTopRelativeScale(1.1f);
 
@@ -79,18 +76,13 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
 
         auto popup = sp_link::LocalLevelSelector::create(server_id);
 
-        if (!popup) {return;}
-
         popup->on_close = [button = Ref(button), server_id]()
         {
             auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
                 sp_link::has_link(server_id) ? CircleBaseColor::Green : CircleBaseColor::Gray,
                 CircleBaseSize::Medium);
 
-            if (!sprite) {return;}
-
             sprite->setID("sp-link-icon"_spr);
-
             sprite->setScale(1.0f);
             sprite->setTopRelativeScale(1.1f);
 
@@ -108,7 +100,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
 
         sp_link::entering_linked_editor = false;
 
-        if (!m_level || m_level->m_levelType == GJLevelType::Editor) {return;}
+        if (m_level->m_levelType == GJLevelType::Editor) {return;}
 
         int server_id = m_level->m_levelID.value();
 
@@ -125,13 +117,9 @@ class $modify(SPPauseLayer, PauseLayer)
         if (!Mod::get()->getSettingValue<bool>("editor-shortcut")) {return;}
 
         auto play_layer = PlayLayer::get();
-
-        if (!play_layer || !play_layer->m_level) {return;}
-
         auto level = play_layer->m_level;
 
-        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer() || 
-            level->m_levelID.value() <= 0) 
+        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer()) 
         {
             return;
         }
@@ -142,22 +130,15 @@ class $modify(SPPauseLayer, PauseLayer)
 
         auto menu = getChildByIDRecursive("center-button-menu");
 
-        if (!menu) {return;}
-
         auto sprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
-
-        if (!sprite) {return;}
 
         sprite->setID("edit-linked-copy-sprite"_spr);
         sprite->setScale(0.788f);
 
         auto logo = CCSprite::create("logo.png"_spr);
 
-        if (!logo) {return;}
-
         logo->setID("sp-link-logo"_spr);
         logo->setScale(0.788f);
-
         logo->setPosition(sprite->getContentSize() / 2);
 
         sprite->addChild(logo, 1);
@@ -175,11 +156,11 @@ class $modify(SPPauseLayer, PauseLayer)
     void on_edit_linked(CCObject* sender)
     {
         auto play_layer = PlayLayer::get();
+        auto level = play_layer->m_level;
 
-        if (!play_layer || !play_layer->m_level || 
-            play_layer->m_level->m_levelType == GJLevelType::Editor) {return;}
+        if (level->m_levelType == GJLevelType::Editor) {return;}
 
-        int server_id = play_layer->m_level->m_levelID.value();
+        int server_id = level->m_levelID.value();
 
         if (!sp_link::get_linked_level(server_id)) {return;}
 
@@ -193,12 +174,12 @@ class $modify(SPGameManager, GameManager)
 {
     static void onModify(auto& self)
     {
-        (void)self.setHookPriorityPre("GameManager::returnToLastScene", Priority::Stub);
+        (void)self.setHookPriorityPre("GameManager::returnToLastScene", Priority::First);
     }
 
     void returnToLastScene(GJGameLevel* level)
     {
-        if (sp_link::pending_edit_id != -1) {sp_link::return_to_server(level);}
+        if (sp_link::pending_return_id != -1) {sp_link::return_to_server(level);}
 
         GameManager::returnToLastScene(level);
     }
@@ -208,13 +189,13 @@ class $modify(SPPlayLayer, PlayLayer)
 {
     static void onModify(auto& self)
     {
-        (void)self.setHookPriorityPre("PlayLayer::init", Priority::Stub);
+        (void)self.setHookPriorityPre("PlayLayer::init", Priority::First);
         (void)self.setHookPriorityPre("PlayLayer::prepareCreateObjectsFromSetup", Priority::First);
     }
 
     bool init(GJGameLevel* level, bool dont_create_objects)
     {
-        if (sp_link::pending_edit_id != -1) {sp_link::return_to_server(level);}
+        if (sp_link::pending_return_id != -1) {sp_link::return_to_server(level);}
 
         return PlayLayer::init(level, dont_create_objects);
     }
@@ -222,19 +203,15 @@ class $modify(SPPlayLayer, PlayLayer)
     void prepareCreateObjectsFromSetup(std::string& level_string)
     {
         // dont mess with Platformer mode
-        if (!m_level || m_level->isPlatformer()) 
+        if (!m_level->isPlatformer()) 
         {
-            PlayLayer::prepareCreateObjectsFromSetup(level_string);
-            return;
-        }
+            int server_id = m_level->m_levelID.value();
+            auto local_level = sp_link::get_linked_level(server_id);
 
-        int server_id = m_level->m_levelID.value();
-
-        auto local_level = sp_link::get_linked_level(server_id);
-
-        if (server_id > 0 && local_level)
-        {
-            sp_link::replace_startpos_strings(level_string, local_level);
+            if (server_id > 0 && local_level)
+            {
+                sp_link::replace_startpos_strings(level_string, local_level);
+            }
         }
 
         PlayLayer::prepareCreateObjectsFromSetup(level_string);
@@ -242,12 +219,10 @@ class $modify(SPPlayLayer, PlayLayer)
 
     void setupHasCompleted()
     {
-        if (m_startPosObjects && Mod::get()->getSettingValue<bool>("all-online"))
+        if (Mod::get()->getSettingValue<bool>("all-online"))
         {
             for (auto startpos : CCArrayExt<StartPosObject*>(m_startPosObjects))
             {
-                if (!startpos->m_startSettings) {continue;}
-
                 startpos->m_startSettings->m_online = true;
             }
         }
@@ -261,7 +236,7 @@ class $modify(SPBaseGameLayer, GJBaseGameLayer)
     CCArray* getStartPosObjectsForCurrentMode()
     {
         // only affect normal mode in non editor levels
-        if (!m_level || m_level->m_levelType == GJLevelType::Editor || m_isPracticeMode)
+        if (m_level->m_levelType == GJLevelType::Editor || m_isPracticeMode)
         {
             return GJBaseGameLayer::getStartPosObjectsForCurrentMode();
         }
@@ -270,22 +245,11 @@ class $modify(SPBaseGameLayer, GJBaseGameLayer)
         {
             auto startpos_objects = CCArray::create();
 
-            if (m_startPosObjects)
+            for (auto startpos : CCArrayExt<StartPosObject*>(m_startPosObjects))
             {
-                // if online is on then quick add
-                if (Mod::get()->getSettingValue<bool>("all-online"))
+                if (startpos->m_startSettings->m_online)
                 {
-                    startpos_objects->addObjectsFromArray(m_startPosObjects);
-                    return startpos_objects;
-                }
-
-                // if not check each
-                for (auto startpos : CCArrayExt<StartPosObject*>(m_startPosObjects))
-                {
-                    if (startpos->m_startSettings && startpos->m_startSettings->m_online)
-                    {
-                        startpos_objects->addObject(startpos);
-                    }
+                    startpos_objects->addObject(startpos);
                 }
             }
 

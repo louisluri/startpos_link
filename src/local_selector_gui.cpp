@@ -28,7 +28,6 @@ namespace sp_link
         
         scroll->setID("local-selector-scroll"_spr); 
         scroll->m_contentLayer->setID("local-selector-content"_spr);
-
         scroll->setPosition(175, 105);
         scroll->setStealingTouches(true);
 
@@ -36,19 +35,15 @@ namespace sp_link
             scroll->getContentSize().height); 
         
         background->setID("local-selector-list-background"_spr);
-
         background->ignoreAnchorPointForPosition(false);
-        background->setAnchorPoint(CCPoint(0.5f, 0.5f));
         background->setPosition(scroll->getPosition());
 
         m_mainLayer->addChild(background);
-
         m_mainLayer->addChild(scroll);
 
         auto borders = ListBorders::create(); 
         
         borders->setID("local-selector-list-borders"_spr);
-
         borders->setContentSize(scroll->getContentSize());
         borders->setPosition(scroll->getPosition());
 
@@ -57,7 +52,6 @@ namespace sp_link
         auto folder_menu = CCMenu::create(); 
         
         folder_menu->setID("folder-menu"_spr);
-
         folder_menu->setPosition(175, 190);
 
         m_mainLayer->addChild(folder_menu);
@@ -65,32 +59,28 @@ namespace sp_link
         folder_label = CCLabelBMFont::create("All Folders", "bigFont.fnt"); 
         
         folder_label->setID("folder-label"_spr);
-
         folder_label->setScale(0.5f);
-
         folder_label->setPosition(0, 0);
 
         folder_menu->addChild(folder_label);
 
         auto left_sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png"); 
-        left_sprite->setID("previous-folder-icon"_spr);
+        auto right_sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
 
-        auto right_sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png"); 
+        left_sprite->setID("previous-folder-icon"_spr);
         right_sprite->setID("next-folder-icon"_spr);
 
         left_sprite->setScale(0.5f);
         right_sprite->setScale(0.5f);
-
         right_sprite->setFlipX(true);
 
         auto left_button = CCMenuItemSpriteExtra::create(left_sprite, this,
             menu_selector(LocalLevelSelector::on_previous_folder)); 
-        
-        left_button->setID("previous-folder-button"_spr);
 
         auto right_button = CCMenuItemSpriteExtra::create(right_sprite, this,
             menu_selector(LocalLevelSelector::on_next_folder)); 
         
+        left_button->setID("previous-folder-button"_spr);
         right_button->setID("next-folder-button"_spr);
 
         left_button->setPosition(-85, 0);
@@ -101,25 +91,22 @@ namespace sp_link
 
         update_folder_label();
 
-        auto menu = CCMenu::create(); 
+        auto bottom_menu = CCMenu::create(); 
         
-        menu->setID("local-selector-bottom-menu"_spr);
+        bottom_menu->setID("local-selector-bottom-menu"_spr);
+        bottom_menu->setPosition(0, 0);
 
-        menu->setPosition(0, 0);
-
-        m_mainLayer->addChild(menu);
+        m_mainLayer->addChild(bottom_menu);
 
         unlink_sprite = ButtonSprite::create("Unlink Level"); 
         
         unlink_sprite->setID("unlink-current-sprite"_spr);
-
         unlink_sprite->setScale(0.65f);
 
         unlink_button = CCMenuItemSpriteExtra::create(unlink_sprite, this,
             menu_selector(LocalLevelSelector::on_unlink)); 
         
         unlink_button->setID("unlink-current-button"_spr);
-
         unlink_button->setPosition(175, 25);
 
         menu->addChild(unlink_button);
@@ -167,15 +154,10 @@ namespace sp_link
             if (!linked || !link_saved) {return;}
         }
 
-        float header_height = 25.f;
-        float row_height = 35.f;
-
         auto label = CCLabelBMFont::create(title.c_str(), "goldFont.fnt");
 
         label->setID(group_id);
-
         label->setScale(0.6f);
-
         label->setPosition(155, y - header_height / 2);
 
         scroll->m_contentLayer->addChild(label);
@@ -201,8 +183,6 @@ namespace sp_link
 
     void LocalLevelSelector::add_level_row(GJGameLevel* level, float y, bool linked)
     {
-        float row_height = 35.f;
-
         std::string row_id = "local-level-row"_spr;
 
         if (level && !level->m_autoBackupID.empty())
@@ -217,15 +197,11 @@ namespace sp_link
         auto row = CCMenu::create();
 
         row->setID(row_id);
-
         row->setContentSize(CCSize(310, row_height));
         row->ignoreAnchorPointForPosition(false);
-        row->setAnchorPoint(CCPoint(0.5f, 0.5f));
         row->setPosition(155, y);
 
-        // add bg
         auto color = ccc4(0, 0, 0, 40);
-
         if (linked)
         {
             color = ccc4(40, 180, 40, 65);
@@ -238,9 +214,7 @@ namespace sp_link
         auto background = CCLayerColor::create(color, 306.f, row_height - 2.f);
 
         background->setID(row_id + "-background");
-
         background->ignoreAnchorPointForPosition(false);
-        background->setAnchorPoint(CCPoint(0.5f, 0.5f));
         background->setPosition(row->getPosition());
 
         scroll->m_contentLayer->addChild(background, -1);
@@ -248,9 +222,7 @@ namespace sp_link
         auto separator = CCLayerColor::create(ccc4(255, 255, 255, 35), 300.f, 1.f);
 
         separator->setID(row_id + "-separator");
-
         separator->ignoreAnchorPointForPosition(false);
-        separator->setAnchorPoint(CCPoint(0.5f, 0.5f));
         separator->setPosition(155, y - row_height / 2);
 
         scroll->m_contentLayer->addChild(separator);
@@ -278,7 +250,6 @@ namespace sp_link
         }
 
         label->setID("level-name-label"_spr);
-
         label->limitLabelWidth(210, 0.5f, 0.1f);
         label->setAnchorPoint(CCPoint(0, 0.5f));
         label->setPosition(10, row_height / 2);
@@ -288,7 +259,6 @@ namespace sp_link
         auto sprite = ButtonSprite::create(linked ? "Unlink" : "Link");
 
         sprite->setID("row-action-sprite"_spr);
-
         sprite->setScale(0.6f);
 
         CCMenuItemSpriteExtra* button = nullptr;

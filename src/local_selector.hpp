@@ -31,6 +31,9 @@ namespace sp_link
         CCMenuItemSpriteExtra* edit_button = nullptr;
         CCSprite* edit_sprite = nullptr;
 
+        float row_height = 35.f;
+        float header_height = 25.f;
+
         // GUI
         bool init(int server_id);
 
@@ -60,7 +63,7 @@ namespace sp_link
 
         void onClose(CCObject* sender) override;
 
-        void on_copy(CCObject* sender);
+        void on_copy();
 
         void on_confirm_copy(CCObject* sender);
 

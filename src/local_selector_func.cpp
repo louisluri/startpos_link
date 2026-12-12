@@ -49,7 +49,7 @@ namespace sp_link
 
         for (auto level : CCArrayExt<GJGameLevel*>(levels))
         {
-            if (!linked_id.empty() && level->m_autoBackupID == linked_id)
+            if (level->m_autoBackupID == linked_id)
             {
                 linked_levels.push_back(level);
             }
@@ -66,9 +66,6 @@ namespace sp_link
                 other_levels.push_back(level);
             }
         }
-
-        float row_height = 35.f;
-        float header_height = 25.f;
 
         float content_height = (linked_levels.size() + copied_levels.size() + other_levels.size()) * row_height;
 
@@ -92,9 +89,7 @@ namespace sp_link
             auto label = CCLabelBMFont::create("No Levels Found", "bigFont.fnt");
 
             label->setID("local-selector-empty-label"_spr);
-
             label->setScale(0.5f);
-
             label->setPosition(155, 65);
 
             scroll->m_contentLayer->addChild(label);
@@ -120,8 +115,6 @@ namespace sp_link
     {
         Loader::get()->queueInMainThread([self = Ref<LocalLevelSelector>(this)]()
             {
-                if (!self->getParent()) {return;}
-
                 self->refresh_list();
             }
         );
@@ -132,19 +125,10 @@ namespace sp_link
         auto button = static_cast<CCMenuItemSpriteExtra*>(sender);
         auto local_id = static_cast<CCString*>(button->getUserObject());
 
-        if (!local_id) {return;}
+        auto local_level = find_local_level(local_id->getCString());
 
-        auto levels = LocalLevelManager::get()->m_localLevels;
-
-        for (auto level : CCArrayExt<GJGameLevel*>(levels))
-        {
-            if (level->m_autoBackupID == local_id->getCString())
-            {
-                link_level(server_id, level);
-                queue_refresh();
-                return;
-            }
-        }
+        link_level(server_id, local_level);
+        queue_refresh();
     }
 
     void LocalLevelSelector::on_unlink(CCObject* sender)
@@ -176,6 +160,7 @@ namespace sp_link
         if (std::find(folders.begin(), folders.end(), selected_folder) == folders.end())
         {
             selected_folder = 0;
+            Mod::get()->setSavedValue("selected-folder", 0);
         }
     }
 
@@ -202,14 +187,11 @@ namespace sp_link
         }
 
         folder_label->setString(text.c_str());
-
         folder_label->limitLabelWidth(140, 0.5f, 0.1f);
     }
 
     void LocalLevelSelector::change_folder(int direction)
     {
-        if (folders.empty()) {return;}
-
         auto entry = std::find(folders.begin(), folders.end(), selected_folder);
 
         if (entry == folders.end()) {return;}
@@ -246,15 +228,10 @@ namespace sp_link
         Popup::onClose(sender);
     }
 
-    void LocalLevelSelector::on_copy(CCObject* sender)
+    void LocalLevelSelector::on_copy()
     {
         auto server_level = GameLevelManager::get()->getSavedLevel(server_id);
-
-        if (!server_level || server_level->m_levelString.empty()) {return;}
-
         auto local_level = GameLevelManager::get()->createNewLevel();
-
-        if (!local_level) {return;}
 
         local_level->copyLevelInfo(server_level);
 
@@ -275,7 +252,7 @@ namespace sp_link
             {
                 if (!confirmed) {return;}
 
-                self->on_copy(nullptr);
+                self->on_copy();
             }
         );
 
@@ -286,10 +263,8 @@ namespace sp_link
     {
         if (!get_linked_level(server_id)) {return;}
 
-        int id = server_id;
-
         onClose(sender);
 
-        edit_linked(id);
+        edit_linked(server_id);
     }
 }

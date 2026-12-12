@@ -16,6 +16,8 @@ namespace sp_link
 
         CCMenuItemSpriteExtra* clear_button = nullptr;
 
+        float row_height = 40.f;
+
         bool init();
 
         void refresh_list();

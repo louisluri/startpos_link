@@ -17,7 +17,7 @@ namespace sp_link
 
     void link_level(int server_id, GJGameLevel* local_level) 
     {
-        if (server_id <= 0 || !local_level || local_level->m_autoBackupID.empty()) {return;}
+        if (!local_level) {return;}
 
         auto links = get_links();
 
@@ -107,7 +107,7 @@ namespace sp_link
 
                 float x = result.unwrap();
 
-                if (std::isfinite(x)) {return x;}
+                return x;
             }
         }
 
@@ -172,7 +172,7 @@ namespace sp_link
     {
         auto startpos_strings = get_startpos_strings(local_level, get_max_x(level_string));
 
-        if (startpos_strings.empty() || level_string.empty()) {return;}
+        if (startpos_strings.empty()) {return;}
 
         std::stringstream stream(level_string);
 
@@ -187,7 +187,7 @@ namespace sp_link
         // preserve everything except the original startpos objects
         while (std::getline(stream, object, ';'))
         {
-            if (!object.empty() && !is_startpos(object))
+            if (!is_startpos(object))
             {
                 new_string += object + ';';
             }
@@ -211,9 +211,16 @@ namespace sp_link
         return level->m_levelName.c_str();
     }
 
+    std::string get_server_name(std::string server_id)
+    {
+        auto result = numFromString<int>(server_id);
+        
+        return result.isOk() ? get_server_name(result.unwrap()) : "Unknown Level";
+    }
+
     bool is_copy(GJGameLevel* level, int server_id)
     {
-        if (!level || server_id <= 0) {return false;}
+        if (!level) {return false;}
 
         return level->m_originalLevel.value() == server_id || level->m_buildStats.m_originalLevelID == server_id;
     }
@@ -228,9 +235,7 @@ namespace sp_link
 
                 auto layer = EditLevelLayer::create(local_level);
 
-                if (!layer) {return;}
-
-                pending_edit_id = server_id;
+                pending_return_id = server_id;
 
                 layer->onEdit(nullptr);
             }
@@ -239,19 +244,13 @@ namespace sp_link
 
     void return_to_server(GJGameLevel*& level)
     {
-        int server_id = pending_edit_id;
-        pending_edit_id = -1;
+        int server_id = pending_return_id;
+        pending_return_id = -1;
 
-        if (!level || level->m_levelType != GJLevelType::Editor) {return;}
-
-        auto linked_level = get_linked_level(server_id);
-
-        if (!linked_level) {return;}
-
-        if (level->m_autoBackupID != linked_level->m_autoBackupID) {return;}
+        if (level->m_levelType != GJLevelType::Editor) {return;}
 
         auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
-
+        
         if (online_level) {level = online_level;}
     }
 }

@@ -23,6 +23,6 @@ Link a local custom level to any online level and import its startpos objects wh
 - Compatible with Death Tracker.
 
 ## Additional Info
-Loads startpos objects without changing the downloaded levels saved level string. So Just unlink and your downloaded level will play as normal.
+This mod cannot edit your copy of the online level! It loads startpos objects from the linked level without changing the downloaded levels saved level string. So gameplay is completely unchanged even when using linked start positions. Just unlink and your downloaded level will play as normal with no start positions.
 
 Progress wont be saved when playing from a startpos in normal mode or practice mode on an online level in vanilla GD. But once you switch to "StartPos: None" progress will be saved if you get a new record on the level.
