@@ -45,10 +45,6 @@ namespace sp_link
         // FUNC
         void refresh_list();
 
-        void queue_refresh();
-
-        void on_unlink();
-
         void load_folders();
 
         void update_folder_label();

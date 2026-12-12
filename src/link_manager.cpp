@@ -18,12 +18,10 @@ namespace sp_link
         if (popup->init())
         {
             popup->autorelease();
-
             return popup;
         }
 
         delete popup;
-
         return nullptr;
     }
 
@@ -82,8 +80,7 @@ namespace sp_link
                         if (!confirmed) {return;}
 
                         clear_links();
-
-                        self->queue_refresh();
+                        self->refresh_list();
                     }
                 );
 
@@ -134,16 +131,6 @@ namespace sp_link
         clear_button->setEnabled(!links.empty());
 
         scroll->scrollToTop();
-    }
-
-    void LinkManager::queue_refresh()
-    {
-        Loader::get()->queueInMainThread(
-            [self = Ref<LinkManager>(this)]()
-            {
-                self->refresh_list();
-            }
-        );
     }
 
     void LinkManager::add_link_row(const std::string& server_id, const std::string& local_id, float y)
@@ -208,8 +195,7 @@ namespace sp_link
             [this, server_id](CCMenuItemSpriteExtra*) 
             {
                 unlink_level(server_id);
-
-                this->queue_refresh();
+                this->refresh_list();
             }
         );
 

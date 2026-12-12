@@ -222,7 +222,7 @@ namespace sp_link
     {
         if (!level) {return false;}
 
-        return level->m_originalLevel.value() == server_id || level->m_buildStats.m_originalLevelID == server_id;
+        return level->m_originalLevel.value() == server_id;
     }
 
     void edit_linked(int server_id)

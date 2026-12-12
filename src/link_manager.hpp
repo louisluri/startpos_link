@@ -22,8 +22,6 @@ namespace sp_link
 
         void refresh_list();
 
-        void queue_refresh();
-
         void add_link_row(const std::string& server_id, const std::string& local_id, float y);
 
     public:

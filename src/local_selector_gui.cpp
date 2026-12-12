@@ -31,7 +31,7 @@ namespace sp_link
         scroll->setPosition(175, 105);
         scroll->setStealingTouches(true);
 
-        auto background = CCLayerColor::create(ccc4(0, 0, 0, 65),scroll->getContentSize().width,
+        auto background = CCLayerColor::create(ccc4(0, 0, 0, 65), scroll->getContentSize().width,
             scroll->getContentSize().height); 
         
         background->setID("local-selector-list-background"_spr);
@@ -82,7 +82,7 @@ namespace sp_link
             }
         );
 
-        auto right_button = CCMenuItemExt::createSpriteExtra(left_sprite,
+        auto right_button = CCMenuItemExt::createSpriteExtra(right_sprite,
             [this](CCMenuItemSpriteExtra*) 
             {
                 this->change_folder(1);
@@ -115,7 +115,8 @@ namespace sp_link
         unlink_button = CCMenuItemExt::createSpriteExtra(unlink_sprite,
             [this](CCMenuItemSpriteExtra*) 
             {
-                this->on_unlink();
+                unlink_level(this->server_id);
+                this->refresh_list();
             }
         );
         
@@ -302,7 +303,8 @@ namespace sp_link
             button = CCMenuItemExt::createSpriteExtra(sprite,
                 [this](CCMenuItemSpriteExtra*) 
                 {
-                    this->on_unlink();
+                    unlink_level(this->server_id);
+                    this->refresh_list();
                 }
             );
         }
@@ -312,7 +314,7 @@ namespace sp_link
                 [this, level](CCMenuItemSpriteExtra*) 
                 {
                     link_level(this->server_id, level);
-                    this->queue_refresh();
+                    this->refresh_list();
                 }
             );
         }

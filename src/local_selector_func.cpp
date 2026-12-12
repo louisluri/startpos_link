@@ -18,12 +18,10 @@ namespace sp_link
         if (popup->init(server_id))
         {
             popup->autorelease();
-
             return popup;
         }
 
         delete popup;
-
         return nullptr;
     }
 
@@ -111,22 +109,6 @@ namespace sp_link
         scroll->scrollToTop();
     }
 
-    void LocalLevelSelector::queue_refresh()
-    {
-        Loader::get()->queueInMainThread(
-            [self = Ref<LocalLevelSelector>(this)]()
-            {
-                self->refresh_list();
-            }
-        );
-    }
-    
-    void LocalLevelSelector::on_unlink()
-    {
-        unlink_level(server_id);
-        queue_refresh();
-    }
-
     void LocalLevelSelector::load_folders()
     {
         folders.clear();
@@ -198,7 +180,7 @@ namespace sp_link
 
         update_folder_label();
 
-        queue_refresh();
+        refresh_list();
     }
 
     void LocalLevelSelector::onClose(CCObject* sender)
@@ -221,6 +203,6 @@ namespace sp_link
 
         link_level(server_id, local_level);
 
-        queue_refresh();
+        refresh_list();
     }
 }
