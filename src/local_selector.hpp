@@ -19,14 +19,14 @@ namespace sp_link {
 
         std::vector<int> folders;
 
-        CCLabelBMFont* folderLabel = nullptr;
+        Label* folderLabel = nullptr;
 
         ScrollLayer* scroll = nullptr;
 
-        CCMenuItemSpriteExtra* unlinkButton = nullptr;
+        Button* unlinkButton = nullptr;
         ButtonSprite* unlinkSprite = nullptr;
 
-        CCMenuItemSpriteExtra* editButton = nullptr;
+        Button* editButton = nullptr;
         CCSprite* editSprite = nullptr;
 
         float rowHeight = 35.f;
@@ -49,12 +49,12 @@ namespace sp_link {
 
         void changeFolder(int direction);
 
-        void onClose(CCObject* sender) override;
-
         void onCopy();
 
     public:
         static LocalLevelSelector* create(int serverID);
+
+        void onClose(CCObject* sender) override;
 
         std::function<void()> uponClose;
     };

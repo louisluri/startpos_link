@@ -11,9 +11,7 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
 #include <Geode/loader/SettingV3.hpp>
-#include <Geode/ui/Label.hpp>
-#include <Geode/ui/Button.hpp>
-#include <Geode/ui/BasedButtonSprite.hpp>
+#include <Geode/ui/General.hpp>
 
 using namespace geode::prelude;
 
@@ -50,20 +48,19 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
         sprite->setID("sp-link-icon"_spr);
         sprite->setTopRelativeScale(1.1f);
 
-        auto button = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra* sender) {
+        auto button = Button::createWithNode(sprite, 
+            [this](Button* sender) {
                 int serverID = m_level->m_levelID.value();
-
                 auto popup = sp_link::LocalLevelSelector::create(serverID);
-                popup->uponClose = [button = Ref<CCMenuItemSpriteExtra>(sender), serverID]() {
+                
+                popup->uponClose = [button = Ref<Button>(sender), serverID]() {
                     auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
                         sp_link::hasLink(serverID) ? CircleBaseColor::Green : CircleBaseColor::Gray,
                         CircleBaseSize::Medium);
 
                     sprite->setID("sp-link-icon"_spr);
                     sprite->setTopRelativeScale(1.1f);
-
-                    button->setSprite(sprite);
+                    button->setDisplayNode(sprite);
                 };
                 popup->show();
             });
@@ -111,8 +108,8 @@ class $modify(SPPauseLayer, PauseLayer) {
         logo->setPosition(sprite->getContentSize() / 2);
         sprite->addChild(logo, 1);
 
-        auto button = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra* sender) {
+        auto button = Button::createWithNode(sprite, 
+            [this](Button* sender) {
                 sp_link::enteringLinkedEditor = true;
                 PauseLayer::onQuit(sender);
             });

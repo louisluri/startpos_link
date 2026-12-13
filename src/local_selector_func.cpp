@@ -69,7 +69,7 @@ namespace sp_link {
         addLevelGroup("Other Local Levels", otherLevels, y, false, linkSaved, "other-levels-group-header"_spr);
 
         if (!linkSaved && linkedLevels.empty() && copiedLevels.empty() && otherLevels.empty()) {
-            auto label = CCLabelBMFont::create("No Levels Found", "bigFont.fnt");
+            auto label = Label::create("No Levels Found", "bigFont.fnt");
             label->setID("local-selector-empty-label"_spr);
             label->setScale(0.5f);
             label->setPosition(155, 65);
@@ -127,7 +127,7 @@ namespace sp_link {
         }
 
         folderLabel->setString(text.c_str());
-        folderLabel->limitLabelWidth(140, 0.5f, 0.1f);
+        folderLabel->setLimitLabelWidth(140, 0.5f, 0.1f);
     }
 
     void LocalLevelSelector::changeFolder(int direction) {

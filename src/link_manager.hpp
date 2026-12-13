@@ -13,7 +13,7 @@ namespace sp_link {
     protected:
         ScrollLayer* scroll = nullptr;
 
-        CCMenuItemSpriteExtra* clearButton = nullptr;
+        Button* clearButton = nullptr;
 
         float rowHeight = 40.f;
 

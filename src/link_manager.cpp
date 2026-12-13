@@ -57,8 +57,8 @@ namespace sp_link {
         sprite->setID("clear-all-sprite"_spr);
         sprite->setScale(0.65f);
 
-        clearButton = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra*) {
+        clearButton = Button::createWithNode(sprite, 
+            [this](Button*) {
                 auto popup = createQuickPopup("Clear All Links",
                     "Are you sure you want to remove all saved links?","Cancel","Clear",
                     [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed) {
@@ -92,7 +92,7 @@ namespace sp_link {
         }
 
         if (links.empty()) {
-            auto label = CCLabelBMFont::create("No Active Links", "bigFont.fnt");
+            auto label = Label::create("No Active Links", "bigFont.fnt");
             label->setID("link-manager-empty-label"_spr);
             label->setScale(0.5f);
             label->setPosition(155, 80);
@@ -131,16 +131,16 @@ namespace sp_link {
         std::string serverName = getServerName(serverID);
         std::string serverText = serverName + " (" + serverID + ")";
 
-        auto serverLabel = CCLabelBMFont::create(serverText.c_str(), "bigFont.fnt");
+        auto serverLabel = Label::create(serverText.c_str(), "bigFont.fnt");
         serverLabel->setID("server-level-label"_spr);
-        serverLabel->limitLabelWidth(210, 0.45f, 0.1f);
+        serverLabel->setLimitLabelWidth(210, 0.45f, 0.1f);
         serverLabel->setAnchorPoint(CCPoint(0, 0.5f));
         serverLabel->setPosition(10, 28);
         row->addChild(serverLabel);
 
-        auto localLabel = CCLabelBMFont::create(localName.c_str(), "bigFont.fnt");
+        auto localLabel = Label::create(localName.c_str(), "bigFont.fnt");
         localLabel->setID("local-level-label"_spr);
-        localLabel->limitLabelWidth(210, 0.4f, 0.1f);
+        localLabel->setLimitLabelWidth(210, 0.4f, 0.1f);
         localLabel->setAnchorPoint(CCPoint(0, 0.5f));
         localLabel->setPosition(10, 12);
         if (!localLevel) {localLabel->setColor(ccc3(255, 100, 100));}
@@ -150,8 +150,8 @@ namespace sp_link {
         sprite->setID("row-action-sprite"_spr);
         sprite->setScale(0.6f);
 
-        auto button = CCMenuItemExt::createSpriteExtra(sprite,
-            [this, serverID](CCMenuItemSpriteExtra*) {
+        auto button = Button::createWithNode(sprite,
+            [this, serverID](Button*) {
                 unlinkLevel(serverID);
                 this->refreshList();
             });

@@ -47,7 +47,7 @@ namespace sp_link {
         folderMenu->setPosition(175, 190);
         m_mainLayer->addChild(folderMenu);
 
-        folderLabel = CCLabelBMFont::create("All Folders", "bigFont.fnt"); 
+        folderLabel = Label::create("All Folders", "bigFont.fnt"); 
         folderLabel->setID("folder-label"_spr);
         folderLabel->setScale(0.5f);
         folderLabel->setPosition(0, 0);
@@ -62,8 +62,8 @@ namespace sp_link {
         rightSprite->setScale(0.5f);
         rightSprite->setFlipX(true);
 
-        auto leftButton = CCMenuItemExt::createSpriteExtra(leftSprite,
-            [this](CCMenuItemSpriteExtra*) {
+        auto leftButton = Button::createWithNode(leftSprite,
+            [this](Button*) {
                 this->changeFolder(-1);
             });
 
@@ -71,8 +71,8 @@ namespace sp_link {
         leftButton->setPosition(-85, 0);
         folderMenu->addChild(leftButton);
 
-        auto rightButton = CCMenuItemExt::createSpriteExtra(rightSprite,
-            [this](CCMenuItemSpriteExtra*) {
+        auto rightButton = Button::createWithNode(rightSprite,
+            [this](Button*) {
                 this->changeFolder(1);
             }); 
 
@@ -91,8 +91,8 @@ namespace sp_link {
         unlinkSprite->setID("unlink-current-sprite"_spr);
         unlinkSprite->setScale(0.65f);
 
-        unlinkButton = CCMenuItemExt::createSpriteExtra(unlinkSprite,
-            [this](CCMenuItemSpriteExtra*) {
+        unlinkButton = Button::createWithNode(unlinkSprite,
+            [this](Button*) {
                 unlinkLevel(this->serverID);
                 this->refreshList();
             });
@@ -105,15 +105,14 @@ namespace sp_link {
         copySprite->setID("create-copy-sprite"_spr);
         copySprite->setScale(0.7f);
 
-        auto copyButton = CCMenuItemExt::createSpriteExtra(copySprite,
-            [this](CCMenuItemSpriteExtra*) {
+        auto copyButton = Button::createWithNode(copySprite,
+            [this](Button*) {
                 auto popup = createQuickPopup("Copy Level",
                     "Create a local copy of this level and link it?", "Cancel", "Copy",
                     [self = Ref<LocalLevelSelector>(this)](FLAlertLayer* popup, bool confirmed) {
                         if (!confirmed) {return;}
                         self->onCopy();
                     });
-
                 popup->setID("copy-confirmation-popup"_spr);
             });
 
@@ -126,8 +125,8 @@ namespace sp_link {
             editSprite->setID("edit-linked-copy-sprite"_spr);
             editSprite->setScale(0.4f);
 
-            editButton = CCMenuItemExt::createSpriteExtra(editSprite,
-                [this](CCMenuItemSpriteExtra* sender) {
+            editButton = Button::createWithNode(editSprite,
+                [this](Button* sender) {
                     if (!getLinkedLevel(this->serverID)) {return;}
                     onClose(sender);
                     editLinked(this->serverID);
@@ -149,7 +148,7 @@ namespace sp_link {
             return;
         }
 
-        auto label = CCLabelBMFont::create(title.c_str(), "goldFont.fnt");
+        auto label = Label::create(title.c_str(), "goldFont.fnt");
         label->setID(groupID);
         label->setScale(0.6f);
         label->setPosition(155, y - headerHeight / 2);
@@ -205,13 +204,13 @@ namespace sp_link {
         separator->setPosition(155, y - rowHeight / 2);
         scroll->m_contentLayer->addChild(separator);
 
-        CCLabelBMFont* label = nullptr;
+        Label* label = nullptr;
         if (!level) {
-            label = CCLabelBMFont::create("Missing Local Level", "bigFont.fnt");
+            label = Label::create("Missing Local Level", "bigFont.fnt");
             label->setColor(ccc3(255, 100, 100));
         }
         else {
-            label = CCLabelBMFont::create(level->m_levelName.c_str(), "bigFont.fnt");
+            label = Label::create(level->m_levelName.c_str(), "bigFont.fnt");
 
             if (linked) {
                 label->setColor(ccc3(100, 255, 100));
@@ -222,7 +221,7 @@ namespace sp_link {
         }
 
         label->setID("level-name-label"_spr);
-        label->limitLabelWidth(210, 0.5f, 0.1f);
+        label->setLimitLabelWidth(210, 0.5f, 0.1f);
         label->setAnchorPoint(CCPoint(0, 0.5f));
         label->setPosition(10, rowHeight / 2);
         row->addChild(label);
@@ -231,18 +230,17 @@ namespace sp_link {
         sprite->setID("row-action-sprite"_spr);
         sprite->setScale(0.6f);
 
-        CCMenuItemSpriteExtra* button = nullptr;
+        Button* button = nullptr;
         if (linked) {
-            button = CCMenuItemExt::createSpriteExtra(sprite,
-                [this](CCMenuItemSpriteExtra*) {
+            button = Button::createWithNode(sprite,
+                [this](Button*) {
                     unlinkLevel(this->serverID);
                     this->refreshList();
                 });
         }
         else {
-            button = CCMenuItemExt::createSpriteExtra(sprite,
-                [this, level](CCMenuItemSpriteExtra*) 
-                {
+            button = Button::createWithNode(sprite,
+                [this, level](Button*) {
                     linkLevel(this->serverID, level);
                     this->refreshList();
                 });
