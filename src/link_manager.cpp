@@ -9,32 +9,25 @@
 
 using namespace geode::prelude;
 
-namespace sp_link
-{
-    LinkManager* LinkManager::create()
-    {
-        auto popup = new LinkManager();
+namespace sp_link {
 
-        if (popup->init())
-        {
+    LinkManager* LinkManager::create() {
+        auto popup = new LinkManager();
+        if (popup->init()) {
             popup->autorelease();
             return popup;
         }
-
         delete popup;
         return nullptr;
     }
 
-    bool LinkManager::init()
-    {
+    bool LinkManager::init() {
         if (!Popup::init(350, 240)) {return false;}
 
         setID("link-manager-popup"_spr);
-
         setTitle("Manage StartPos Links");
 
         scroll = ScrollLayer::create(CCSize(310, 160));
-
         scroll->setID("link-manager-scroll"_spr);
         scroll->m_contentLayer->setID("link-manager-content"_spr);
         scroll->setPosition(175, 125);
@@ -42,169 +35,129 @@ namespace sp_link
 
         auto background = CCLayerColor::create(ccc4(0, 0, 0, 65), scroll->getContentSize().width,
             scroll->getContentSize().height);
-
         background->setID("link-manager-list-background"_spr);
         background->ignoreAnchorPointForPosition(false);
         background->setPosition(scroll->getPosition());
-
         m_mainLayer->addChild(background);
+
         m_mainLayer->addChild(scroll);
 
         auto borders = ListBorders::create();
-
         borders->setID("link-manager-list-borders"_spr);
         borders->setContentSize(scroll->getContentSize());
         borders->setPosition(scroll->getPosition());
-
         m_mainLayer->addChild(borders);
 
-        auto bottom_menu = CCMenu::create();
-
-        bottom_menu->setID("link-manager-bottom-menu"_spr);
-        bottom_menu->setPosition(0, 0);
-
-        m_mainLayer->addChild(bottom_menu);
+        auto bottomMenu = CCMenu::create();
+        bottomMenu->setID("link-manager-bottom-menu"_spr);
+        bottomMenu->setPosition(0, 0);
+        m_mainLayer->addChild(bottomMenu);
 
         auto sprite = ButtonSprite::create("Clear All Links");
-
         sprite->setID("clear-all-sprite"_spr);
         sprite->setScale(0.65f);
 
-        clear_button = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra*)
-            {
+        clearButton = CCMenuItemExt::createSpriteExtra(sprite, 
+            [this](CCMenuItemSpriteExtra*) {
                 auto popup = createQuickPopup("Clear All Links",
                     "Are you sure you want to remove all saved links?","Cancel","Clear",
-                    [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed)
-                    {
+                    [self = Ref<LinkManager>(this)](FLAlertLayer* popup, bool confirmed) {
                         if (!confirmed) {return;}
-
-                        clear_links();
-                        self->refresh_list();
-                    }
-                );
+                        clearLinks();
+                        self->refreshList();
+                    });
 
                 popup->setID("clear-links-confirmation"_spr);
-            }
-        );
+            });
 
-        clear_button->setID("clear-all-button"_spr);
-        clear_button->setPosition(175, 25);
+        clearButton->setID("clear-all-button"_spr);
+        clearButton->setPosition(175, 25);
+        bottomMenu->addChild(clearButton);
 
-        bottom_menu->addChild(clear_button);
-
-        refresh_list();
-
+        refreshList();
         return true;
     }
 
-    void LinkManager::refresh_list()
-    {
+    void LinkManager::refreshList() {
         scroll->m_contentLayer->removeAllChildren();
 
-        auto links = get_links();
+        auto links = getLinks();
+        float contentHeight = std::max(160.f, links.size() * rowHeight);
+        scroll->m_contentLayer->setContentSize(CCSize(310, contentHeight));
 
-        float content_height = std::max(160.f, links.size() * row_height);
-
-        scroll->m_contentLayer->setContentSize(CCSize(310, content_height));
-
-        float y = content_height - row_height / 2;
-
-        for (const auto& [server_id, local_id] : links)
-        {
-            add_link_row(server_id, local_id, y);
-
-            y -= row_height;
+        float y = contentHeight - rowHeight / 2;
+        for (const auto& [serverID, localID] : links) {
+            addLinkRow(serverID, localID, y);
+            y -= rowHeight;
         }
 
-        if (links.empty())
-        {
+        if (links.empty()) {
             auto label = CCLabelBMFont::create("No Active Links", "bigFont.fnt");
-
             label->setID("link-manager-empty-label"_spr);
             label->setScale(0.5f);
             label->setPosition(155, 80);
-
             scroll->m_contentLayer->addChild(label);
         }
 
-        clear_button->setEnabled(!links.empty());
+        clearButton->setEnabled(!links.empty());
 
         scroll->scrollToTop();
     }
 
-    void LinkManager::add_link_row(const std::string& server_id, const std::string& local_id, float y)
-    {
-        std::string row_id = std::string("saved-link-row"_spr) + "-" + server_id;
+    void LinkManager::addLinkRow(const std::string& serverID, const std::string& localID, float y) {
+        std::string rowID = std::string("saved-link-row"_spr) + "-" + serverID;
 
         auto row = CCMenu::create();
-
-        row->setID(row_id);
-        row->setContentSize(CCSize(310, row_height));
+        row->setID(rowID);
+        row->setContentSize(CCSize(310, rowHeight));
         row->ignoreAnchorPointForPosition(false);
         row->setPosition(155, y);
+        scroll->m_contentLayer->addChild(row);
 
-        auto background = CCLayerColor::create(ccc4(0, 0, 0, 40), 306.f, row_height - 2.f);
-
-        background->setID(row_id + "-background");
+        auto background = CCLayerColor::create(ccc4(0, 0, 0, 40), 306.f, rowHeight - 2.f);
+        background->setID(rowID + "-background");
         background->ignoreAnchorPointForPosition(false);
         background->setPosition(row->getPosition());
-
         scroll->m_contentLayer->addChild(background, -1);
 
         auto separator = CCLayerColor::create(ccc4(255, 255, 255, 35), 300.f, 1.f);
-
-        separator->setID(row_id + "-separator");
+        separator->setID(rowID + "-separator");
         separator->ignoreAnchorPointForPosition(false);
-        separator->setPosition(155, y - row_height / 2);
-
+        separator->setPosition(155, y - rowHeight / 2);
         scroll->m_contentLayer->addChild(separator);
 
-        auto local_level = find_local_level(local_id);
+        auto localLevel = findLocalLevel(localID);
+        std::string localName = localLevel ? localLevel->m_levelName.c_str() : "Missing Local Level";
+        std::string serverName = getServerName(serverID);
+        std::string serverText = serverName + " (" + serverID + ")";
 
-        std::string local_name = local_level ? local_level->m_levelName.c_str() : "Missing Local Level";
-        std::string server_name = get_server_name(server_id);
-        std::string server_text = server_name + " (" + server_id + ")";
+        auto serverLabel = CCLabelBMFont::create(serverText.c_str(), "bigFont.fnt");
+        serverLabel->setID("server-level-label"_spr);
+        serverLabel->limitLabelWidth(210, 0.45f, 0.1f);
+        serverLabel->setAnchorPoint(CCPoint(0, 0.5f));
+        serverLabel->setPosition(10, 28);
+        row->addChild(serverLabel);
 
-        auto server_label = CCLabelBMFont::create(server_text.c_str(), "bigFont.fnt");
-
-        server_label->setID("server-level-label"_spr);
-        server_label->limitLabelWidth(210, 0.45f, 0.1f);
-        server_label->setAnchorPoint(CCPoint(0, 0.5f));
-        server_label->setPosition(10, 28);
-
-        row->addChild(server_label);
-
-        auto local_label = CCLabelBMFont::create(local_name.c_str(), "bigFont.fnt");
-
-        local_label->setID("local-level-label"_spr);
-        local_label->limitLabelWidth(210, 0.4f, 0.1f);
-        local_label->setAnchorPoint(CCPoint(0, 0.5f));
-        local_label->setPosition(10, 12);
-
-        if (!local_level) {local_label->setColor(ccc3(255, 100, 100));}
-
-        row->addChild(local_label);
+        auto localLabel = CCLabelBMFont::create(localName.c_str(), "bigFont.fnt");
+        localLabel->setID("local-level-label"_spr);
+        localLabel->limitLabelWidth(210, 0.4f, 0.1f);
+        localLabel->setAnchorPoint(CCPoint(0, 0.5f));
+        localLabel->setPosition(10, 12);
+        if (!localLevel) {localLabel->setColor(ccc3(255, 100, 100));}
+        row->addChild(localLabel);
 
         auto sprite = ButtonSprite::create("Unlink");
-
         sprite->setID("row-action-sprite"_spr);
         sprite->setScale(0.6f);
 
         auto button = CCMenuItemExt::createSpriteExtra(sprite,
-            [this, server_id](CCMenuItemSpriteExtra*) 
-            {
-                unlink_level(server_id);
-                this->refresh_list();
-            }
-        );
-
+            [this, serverID](CCMenuItemSpriteExtra*) {
+                unlinkLevel(serverID);
+                this->refreshList();
+            });
 
         button->setID("row-action-button"_spr);
-        button->setPosition(270, row_height / 2);
-
+        button->setPosition(270, rowHeight / 2);
         row->addChild(button);
-
-        scroll->m_contentLayer->addChild(row);
     }
 }

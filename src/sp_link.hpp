@@ -8,43 +8,43 @@
 
 using namespace geode::prelude;
 
-namespace sp_link
-{
-    extern int pending_return_id;
+namespace sp_link {
+
+    extern int pendingReturnID;
     
     using LevelLinks = std::map<std::string, std::string>;
 
-    LevelLinks get_links();
+    LevelLinks getLinks();
 
-    void link_level(int server_id, GJGameLevel* local_level);
+    void linkLevel(int serverID, GJGameLevel* localLevel);
 
-    void unlink_level(int server_id);
-    void unlink_level(const std::string& server_id);
+    void unlinkLevel(int serverID);
+    void unlinkLevel(const std::string& serverID);
 
-    void clear_links();
+    void clearLinks();
 
-    bool has_link(int server_id);
+    bool hasLink(int serverID);
 
-    GJGameLevel* find_local_level(const std::string& local_id);
+    GJGameLevel* findLocalLevel(const std::string& localID);
 
-    GJGameLevel* get_linked_level(int server_id);
+    GJGameLevel* getLinkedLevel(int serverID);
 
-    bool is_startpos(const std::string& object);
+    bool isStartPos(const std::string& object);
 
-    std::optional<float> get_object_x(const std::string& object);
+    std::optional<float> getObjectX(const std::string& object);
 
-    float get_max_x(const std::string& level_string);
+    float getMaxX(const std::string& levelString);
 
-    std::vector<std::string> get_startpos_strings(GJGameLevel* level, float max_x);
+    std::vector<std::string> getStartPosStrings(GJGameLevel* level, float maxX);
 
-    void replace_startpos_strings(std::string& level_string, GJGameLevel* local_level);
+    void replaceStartPosStrings(std::string& levelString, GJGameLevel* localLevel);
 
-    std::string get_server_name(int server_id);
-    std::string get_server_name(std::string server_id);
+    std::string getServerName(int serverID);
+    std::string getServerName(std::string serverID);
 
-    bool is_copy(GJGameLevel* level, int server_id);
+    bool isCopy(GJGameLevel* level, int serverID);
 
-    void edit_linked(int server_id);
+    void editLinked(int serverID);
 
-    void return_to_server(GJGameLevel*& level);
+    void returnToServer(GJGameLevel*& level);
 }

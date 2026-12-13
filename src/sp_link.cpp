@@ -8,105 +8,75 @@
 
 using namespace geode::prelude;
 
-namespace sp_link 
-{
-    LevelLinks get_links() 
-    {
+namespace sp_link {
+
+    LevelLinks getLinks() {
         return Mod::get()->getSavedValue<LevelLinks>("links");
     }
 
-    void link_level(int server_id, GJGameLevel* local_level) 
-    {
-        if (!local_level) {return;}
-
-        auto links = get_links();
-
-        links[std::to_string(server_id)] = local_level->m_autoBackupID;
-
+    void linkLevel(int serverID, GJGameLevel* localLevel) {
+        if (!localLevel) {return;}
+        auto links = getLinks();
+        links[std::to_string(serverID)] = localLevel->m_autoBackupID;
         Mod::get()->setSavedValue("links", links);
     }
 
-    void unlink_level(const std::string& server_id)
-    {
-        auto links = get_links();
-
-        links.erase(server_id);
-
+    void unlinkLevel(const std::string& serverID) {
+        auto links = getLinks();
+        links.erase(serverID);
         Mod::get()->setSavedValue("links", links);
     }
 
-    void unlink_level(int server_id)
-    {
-        unlink_level(std::to_string(server_id));
+    void unlinkLevel(int serverID) {
+        unlinkLevel(std::to_string(serverID));
     }
 
-    void clear_links()
-    {
+    void clearLinks() {
         Mod::get()->setSavedValue("links", LevelLinks{});
     }
 
-    bool has_link(int server_id)
-    {
-        auto links = get_links();
-
-        return links.contains(std::to_string(server_id));
+    bool hasLink(int serverID) {
+        auto links = getLinks();
+        return links.contains(std::to_string(serverID));
     }
 
-    GJGameLevel* find_local_level(const std::string& local_id)
-    {
+    GJGameLevel* findLocalLevel(const std::string& localID) {
         auto levels = LocalLevelManager::get()->m_localLevels;
-
-        for (auto level : CCArrayExt<GJGameLevel*>(levels))
-        {
-            if (level->m_autoBackupID == local_id) {return level;}
+        for (auto level : CCArrayExt<GJGameLevel*>(levels)) {
+            if (level->m_autoBackupID == localID) {return level;}
         }
-
         return nullptr;
     }
 
-    GJGameLevel* get_linked_level(int server_id) 
-    {
-        auto links = get_links();
-
-        auto entry = links.find(std::to_string(server_id));
-
+    GJGameLevel* getLinkedLevel(int serverID) {
+        auto links = getLinks();
+        auto entry = links.find(std::to_string(serverID));
         if (entry == links.end()) {return nullptr;}
-
-        return find_local_level(entry->second);
+        return findLocalLevel(entry->second);
     }
 
-    bool is_startpos(const std::string& object)
-    {
+    bool isStartPos(const std::string& object) {
         std::stringstream properties(object);
-
         std::string key;
         std::string value;
 
-        while (std::getline(properties, key, ',') && std::getline(properties, value, ','))
-        {
+        while (std::getline(properties, key, ',') && std::getline(properties, value, ',')) {
             if (key == "1") {return value == "31";}
         }
 
         return false;
     }
 
-    std::optional<float> get_object_x(const std::string& object)
-    {
+    std::optional<float> getObjectX(const std::string& object) {
         std::stringstream properties(object);
-
         std::string key;
         std::string value;
 
-        while (std::getline(properties, key, ',') && std::getline(properties, value, ','))
-        {
-            if (key == "2")
-            {
+        while (std::getline(properties, key, ',') && std::getline(properties, value, ',')) {
+            if (key == "2") {
                 auto result = numFromString<float>(value);
-
                 if (!result.isOk()) {return std::nullopt;}
-
                 float x = result.unwrap();
-
                 return x;
             }
         }
@@ -114,144 +84,102 @@ namespace sp_link
         return std::nullopt;
     }
 
-    float get_max_x(const std::string& level_string)
-    {
-        std::stringstream stream(level_string);
-
+    float getMaxX(const std::string& levelString) {
+        std::stringstream stream(levelString);
         std::string object;
 
-        float max_x = 0.f;
+        float maxX = 0.f;
 
-        // skip level settings
         std::getline(stream, object, ';');
 
-        while (std::getline(stream, object, ';'))
-        {
-            auto x = get_object_x(object);
-
-            if (x && *x > max_x)
-            {
-                max_x = *x;
+        while (std::getline(stream, object, ';')) {
+            auto x = getObjectX(object);
+            if (x && *x > maxX) {
+                maxX = *x;
             }
         }
 
-        return max_x;
+        return maxX;
     }
 
-    std::vector<std::string> get_startpos_strings(GJGameLevel* level, float max_x)
-    {
-        std::vector<std::string> startpos_strings;
+    std::vector<std::string> getStartPosStrings(GJGameLevel* level, float maxX) {
+        std::vector<std::string> startPosStrings;
 
-        if (!level) {return startpos_strings;}
+        if (!level) {return startPosStrings;}
 
-        std::string level_string = ZipUtils::decompressString(level->m_levelString, false, 11);
+        std::string levelString = ZipUtils::decompressString(level->m_levelString, false, 11);
 
-        std::stringstream stream(level_string);
-
+        std::stringstream stream(levelString);
         std::string object;
 
-        // skip settings
         std::getline(stream, object, ';');
 
-        while (std::getline(stream, object, ';'))
-        {
-            if (is_startpos(object))
-            {
-                auto x = get_object_x(object);
-
-                if (!x || *x > max_x) {continue;}
-
-                startpos_strings.push_back(object);
+        while (std::getline(stream, object, ';')) {
+            if (isStartPos(object)) {
+                auto x = getObjectX(object);
+                if (!x || *x > maxX) {continue;}
+                startPosStrings.push_back(object);
             }
         }
 
-        return startpos_strings;
+        return startPosStrings;
     }
 
-    void replace_startpos_strings(std::string& level_string, GJGameLevel* local_level)
-    {
-        auto startpos_strings = get_startpos_strings(local_level, get_max_x(level_string));
+    void replaceStartPosStrings(std::string& levelString, GJGameLevel* localLevel) {
+        auto startPosStrings = getStartPosStrings(localLevel, getMaxX(levelString));
+        if (startPosStrings.empty()) {return;}
 
-        if (startpos_strings.empty()) {return;}
-
-        std::stringstream stream(level_string);
-
+        std::stringstream stream(levelString);
         std::string object;
-        std::string new_string;
+        std::string newString;
 
-        // preserve original level settings
-        std::getline(stream, new_string, ';');
+        std::getline(stream, newString, ';');
+        newString += ';';
 
-        new_string += ';';
-
-        // preserve everything except the original startpos objects
-        while (std::getline(stream, object, ';'))
-        {
-            if (!is_startpos(object))
-            {
-                new_string += object + ';';
+        while (std::getline(stream, object, ';')) {
+            if (!isStartPos(object)) {
+                newString += object + ';';
             }
         }
-
-        // append the imported startpos objects
-        for (const auto& startpos : startpos_strings)
-        {
-            new_string += startpos + ';';
+        for (const auto& startPos : startPosStrings) {
+            newString += startPos + ';';
         }
 
-        level_string = std::move(new_string);
+        levelString = std::move(newString);
     }
 
-    std::string get_server_name(int server_id)
-    {
-        auto level = GameLevelManager::get()->getSavedLevel(server_id);
-
+    std::string getServerName(int serverID) {
+        auto level = GameLevelManager::get()->getSavedLevel(serverID);
         if (!level) {return "Unknown Level";}
-
         return level->m_levelName.c_str();
     }
 
-    std::string get_server_name(std::string server_id)
-    {
-        auto result = numFromString<int>(server_id);
-
-        return result.isOk() ? get_server_name(result.unwrap()) : "Unknown Level";
+    std::string getServerName(std::string serverID) {
+        auto result = numFromString<int>(serverID);
+        return result.isOk() ? getServerName(result.unwrap()) : "Unknown Level";
     }
 
-    bool is_copy(GJGameLevel* level, int server_id)
-    {
+    bool isCopy(GJGameLevel* level, int serverID) {
         if (!level) {return false;}
-
-        return level->m_originalLevel.value() == server_id;
+        return level->m_originalLevel.value() == serverID;
     }
 
-    void edit_linked(int server_id)
-    {
+    void editLinked(int serverID) {
         Loader::get()->queueInMainThread(
-            [server_id]()
-            {
-                auto local_level = get_linked_level(server_id);
-
-                if (!local_level) {return;}
-
-                auto layer = EditLevelLayer::create(local_level);
-
-                pending_return_id = server_id;
-
+            [serverID]() {
+                auto localLevel = getLinkedLevel(serverID);
+                if (!localLevel) {return;}
+                auto layer = EditLevelLayer::create(localLevel);
+                pendingReturnID = serverID;
                 layer->onEdit(nullptr);
-            }
-        );
+            });
     }
 
-    void return_to_server(GJGameLevel*& level)
-    {
-        int server_id = pending_return_id;
-        pending_return_id = -1;
-
+    void returnToServer(GJGameLevel*& level) {
+        int serverID = pendingReturnID;
+        pendingReturnID = -1;
         if (level->m_levelType != GJLevelType::Editor) {return;}
-
-        auto online_level = GameLevelManager::get()->getSavedLevel(server_id);
-        
-        if (online_level) {level = online_level;}
+        auto onlineLevel = GameLevelManager::get()->getSavedLevel(serverID);
+        if (onlineLevel) {level = onlineLevel;}
     }
 }

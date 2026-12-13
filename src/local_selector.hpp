@@ -9,56 +9,53 @@
 
 using namespace geode::prelude;
 
-namespace sp_link
-{
-    class LocalLevelSelector : public Popup
-    {
+namespace sp_link {
+
+    class LocalLevelSelector : public Popup {
+
     protected:
-
-        int server_id;
-
-        int selected_folder = 0;
+        int serverID;
+        int selectedFolder = 0;
 
         std::vector<int> folders;
 
-        CCLabelBMFont* folder_label = nullptr;
+        CCLabelBMFont* folderLabel = nullptr;
 
         ScrollLayer* scroll = nullptr;
 
-        CCMenuItemSpriteExtra* unlink_button = nullptr;
-        ButtonSprite* unlink_sprite = nullptr;
+        CCMenuItemSpriteExtra* unlinkButton = nullptr;
+        ButtonSprite* unlinkSprite = nullptr;
 
-        CCMenuItemSpriteExtra* edit_button = nullptr;
-        CCSprite* edit_sprite = nullptr;
+        CCMenuItemSpriteExtra* editButton = nullptr;
+        CCSprite* editSprite = nullptr;
 
-        float row_height = 35.f;
-        float header_height = 25.f;
+        float rowHeight = 35.f;
+        float headerHeight = 25.f;
 
         // GUI
-        bool init(int server_id);
+        bool init(int serverID);
 
-        void add_level_group(const std::string& title, const std::vector<GJGameLevel*>& levels,
-            float& y, bool linked, bool link_saved, const std::string& group_id);
+        void addLevelGroup(const std::string& title, const std::vector<GJGameLevel*>& levels,
+            float& y, bool linked, bool linkSaved, const std::string& groupID);
 
-        void add_level_row(GJGameLevel* level, float y, bool linked);
+        void addLevelRow(GJGameLevel* level, float y, bool linked);
 
         // FUNC
-        void refresh_list();
+        void refreshList();
 
-        void load_folders();
+        void loadFolders();
 
-        void update_folder_label();
+        void updateFolderLabel();
 
-        void change_folder(int direction);
+        void changeFolder(int direction);
 
         void onClose(CCObject* sender) override;
 
-        void on_copy();
+        void onCopy();
 
     public:
+        static LocalLevelSelector* create(int serverID);
 
-        static LocalLevelSelector* create(int server_id);
-
-        std::function<void()> on_close;
+        std::function<void()> uponClose;
     };
 }

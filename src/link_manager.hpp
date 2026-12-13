@@ -6,26 +6,24 @@
 
 using namespace geode::prelude;
 
-namespace sp_link
-{
-    class LinkManager : public Popup
-    {
-    protected:
+namespace sp_link {
 
+    class LinkManager : public Popup {
+        
+    protected:
         ScrollLayer* scroll = nullptr;
 
-        CCMenuItemSpriteExtra* clear_button = nullptr;
+        CCMenuItemSpriteExtra* clearButton = nullptr;
 
-        float row_height = 40.f;
+        float rowHeight = 40.f;
 
         bool init();
 
-        void refresh_list();
+        void refreshList();
 
-        void add_link_row(const std::string& server_id, const std::string& local_id, float y);
+        void addLinkRow(const std::string& serverID, const std::string& localID, float y);
 
     public:
-
         static LinkManager* create();
     };
 }

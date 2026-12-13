@@ -11,61 +11,53 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
 #include <Geode/loader/SettingV3.hpp>
+#include <Geode/ui/Label.hpp>
+#include <Geode/ui/Button.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 
 using namespace geode::prelude;
 
-namespace sp_link
-{
-    int pending_return_id = -1;
-    bool entering_linked_editor = false;
+namespace sp_link {
+    int pendingReturnID = -1;
+    bool enteringLinkedEditor = false;
 }
 
-$execute
-{
-    ButtonSettingPressedEventV3(Mod::get(), "link-actions").listen([](auto button_key)
-        {
-            if (button_key == "manage-links")
-            {
+$execute {
+    ButtonSettingPressedEventV3(Mod::get(), "link-actions").listen(
+        [](auto buttonKey) {
+            if (buttonKey == "manage-links") {
                 auto popup = sp_link::LinkManager::create();
-
                 popup->show();
             }
-        }
-    ).leak();
+        }).leak();
 }
 
-class $modify(SPLevelInfoLayer, LevelInfoLayer)
-{
-    bool init(GJGameLevel* level, bool challenge)
-    {
+class $modify(SPLevelInfoLayer, LevelInfoLayer) {
+
+    bool init(GJGameLevel* level, bool challenge) {
         if (!LevelInfoLayer::init(level, challenge)) {return false;}
 
-        if (m_level->m_levelType == GJLevelType::Editor || level->isPlatformer()) 
-        {
+        if (m_level->m_levelType == GJLevelType::Editor || level->isPlatformer()) {
             return true;
         }
 
         auto menu = getChildByID("left-side-menu");
 
         auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
-            sp_link::has_link(m_level->m_levelID.value()) ? CircleBaseColor::Green : CircleBaseColor::Gray,
+            sp_link::hasLink(m_level->m_levelID.value()) ? CircleBaseColor::Green : CircleBaseColor::Gray,
             CircleBaseSize::Medium);
 
         sprite->setID("sp-link-icon"_spr);
         sprite->setTopRelativeScale(1.1f);
 
         auto button = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra* sender)
-            {
-                int server_id = m_level->m_levelID.value();
+            [this](CCMenuItemSpriteExtra* sender) {
+                int serverID = m_level->m_levelID.value();
 
-                auto popup = sp_link::LocalLevelSelector::create(server_id);
-
-                popup->on_close = [button = Ref<CCMenuItemSpriteExtra>(sender), server_id]()
-                {
+                auto popup = sp_link::LocalLevelSelector::create(serverID);
+                popup->uponClose = [button = Ref<CCMenuItemSpriteExtra>(sender), serverID]() {
                     auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
-                        sp_link::has_link(server_id) ? CircleBaseColor::Green : CircleBaseColor::Gray,
+                        sp_link::hasLink(serverID) ? CircleBaseColor::Green : CircleBaseColor::Gray,
                         CircleBaseSize::Medium);
 
                     sprite->setID("sp-link-icon"_spr);
@@ -73,167 +65,124 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer)
 
                     button->setSprite(sprite);
                 };
-
                 popup->show();
-            }
-        );
+            });
 
         button->setID("sp-link-button"_spr);
-
         menu->addChild(button);
 
         menu->updateLayout();
-
         return true;
     }
 
-    void onEnterTransitionDidFinish()
-    {
+    void onEnterTransitionDidFinish() {
         LevelInfoLayer::onEnterTransitionDidFinish();
-
-        if (!sp_link::entering_linked_editor) {return;}
-
-        sp_link::entering_linked_editor = false;
-
-        int server_id = m_level->m_levelID.value();
-
-        sp_link::edit_linked(server_id);
+        if (!sp_link::enteringLinkedEditor) {return;}
+        sp_link::enteringLinkedEditor = false;
+        int serverID = m_level->m_levelID.value();
+        sp_link::editLinked(serverID);
     }
 };
 
-class $modify(SPPauseLayer, PauseLayer)
-{
-    void customSetup()
-    {
+class $modify(SPPauseLayer, PauseLayer) {
+
+    void customSetup() {
         PauseLayer::customSetup();
 
         if (!Mod::get()->getSettingValue<bool>("editor-shortcut")) {return;}
 
         auto level = PlayLayer::get()->m_level;
-
-        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer()) 
-        {
+        if (level->m_levelType == GJLevelType::Editor || level->isPlatformer()) {
             return;
         }
 
-        int server_id = level->m_levelID.value();
-
-        if (!sp_link::get_linked_level(server_id)) {return;}
+        int serverID = level->m_levelID.value();
+        if (!sp_link::getLinkedLevel(serverID)) {return;}
 
         auto menu = getChildByIDRecursive("center-button-menu");
 
         auto sprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
-
         sprite->setID("edit-linked-copy-sprite"_spr);
         sprite->setScale(0.788f);
 
         auto logo = CCSprite::create("logo.png"_spr);
-
         logo->setID("sp-link-logo"_spr);
         logo->setScale(0.788f);
         logo->setPosition(sprite->getContentSize() / 2);
-
         sprite->addChild(logo, 1);
 
         auto button = CCMenuItemExt::createSpriteExtra(sprite, 
-            [this](CCMenuItemSpriteExtra* sender)
-            {
-                sp_link::entering_linked_editor = true;
-
+            [this](CCMenuItemSpriteExtra* sender) {
+                sp_link::enteringLinkedEditor = true;
                 PauseLayer::onQuit(sender);
-            }
-        );
+            });
 
         button->setID("edit-linked-copy-button"_spr);
-
         menu->addChild(button, -1);
 
         menu->updateLayout();
     }
 };
 
-class $modify(SPGameManager, GameManager)
-{
-    static void onModify(auto& self)
-    {
+class $modify(SPGameManager, GameManager) {
+
+    static void onModify(auto& self) {
         (void)self.setHookPriorityPre("GameManager::returnToLastScene", Priority::First);
     }
 
-    void returnToLastScene(GJGameLevel* level)
-    {
-        if (sp_link::pending_return_id != -1) {sp_link::return_to_server(level);}
-
+    void returnToLastScene(GJGameLevel* level) {
+        if (sp_link::pendingReturnID != -1) {sp_link::returnToServer(level);}
         GameManager::returnToLastScene(level);
     }
 };
 
-class $modify(SPPlayLayer, PlayLayer)
-{
-    static void onModify(auto& self)
-    {
+class $modify(SPPlayLayer, PlayLayer) {
+
+    static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayLayer::init", Priority::First);
         (void)self.setHookPriorityPre("PlayLayer::prepareCreateObjectsFromSetup", Priority::First);
     }
 
-    bool init(GJGameLevel* level, bool dont_create_objects)
-    {
-        if (sp_link::pending_return_id != -1) {sp_link::return_to_server(level);}
-
+    bool init(GJGameLevel* level, bool dont_create_objects) {
+        if (sp_link::pendingReturnID != -1) {sp_link::returnToServer(level);}
         return PlayLayer::init(level, dont_create_objects);
     }
 
-    void prepareCreateObjectsFromSetup(std::string& level_string)
-    {
-        // dont mess with Platformer mode
-        if (!m_level->isPlatformer()) 
-        {
-            int server_id = m_level->m_levelID.value();
-            auto local_level = sp_link::get_linked_level(server_id);
-
-            if (server_id > 0 && local_level)
-            {
-                sp_link::replace_startpos_strings(level_string, local_level);
+    void prepareCreateObjectsFromSetup(std::string& levelString) {
+        if (!m_level->isPlatformer()) {
+            int serverID = m_level->m_levelID.value();
+            auto localLevel = sp_link::getLinkedLevel(serverID);
+            if (serverID > 0 && localLevel) {
+                sp_link::replaceStartPosStrings(levelString, localLevel);
             }
         }
-
-        PlayLayer::prepareCreateObjectsFromSetup(level_string);
+        PlayLayer::prepareCreateObjectsFromSetup(levelString);
     }
 
-    void setupHasCompleted()
-    {
-        if (Mod::get()->getSettingValue<bool>("all-online"))
-        {
-            for (auto startpos : CCArrayExt<StartPosObject*>(m_startPosObjects))
-            {
-                startpos->m_startSettings->m_online = true;
+    void setupHasCompleted() {
+        if (Mod::get()->getSettingValue<bool>("all-online")) {
+            for (auto startPos : CCArrayExt<StartPosObject*>(m_startPosObjects)) {
+                startPos->m_startSettings->m_online = true;
             }
         }
-
         PlayLayer::setupHasCompleted();
     }
 };
 
-class $modify(SPBaseGameLayer, GJBaseGameLayer)
-{
-    CCArray* getStartPosObjectsForCurrentMode()
-    {
-        // only affect normal mode in non editor levels
-        if (m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode &&
-            Mod::get()->getSettingValue<bool>("normal-mode-sp"))
-        {
-            auto startpos_objects = CCArray::create();
+class $modify(SPBaseGameLayer, GJBaseGameLayer) {
 
-            for (auto startpos : CCArrayExt<StartPosObject*>(m_startPosObjects))
-            {
-                if (startpos->m_startSettings->m_online)
-                {
-                    startpos_objects->addObject(startpos);
+    CCArray* getStartPosObjectsForCurrentMode() {
+        if (m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode &&
+            Mod::get()->getSettingValue<bool>("normal-mode-sp")) {
+                
+            auto startPosObjects = CCArray::create();
+            for (auto startPos : CCArrayExt<StartPosObject*>(m_startPosObjects)) {
+                if (startPos->m_startSettings->m_online) {
+                    startPosObjects->addObject(startPos);
                 }
             }
-
-            return startpos_objects;
+            return startPosObjects;
         }
-        
         return GJBaseGameLayer::getStartPosObjectsForCurrentMode();
     }
 };
