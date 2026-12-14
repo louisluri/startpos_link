@@ -91,7 +91,6 @@ namespace sp_link {
         float maxX = 0.f;
 
         std::getline(stream, object, ';');
-
         while (std::getline(stream, object, ';')) {
             auto x = getObjectX(object);
             if (x && *x > maxX) {
@@ -107,13 +106,13 @@ namespace sp_link {
 
         if (!level) {return startPosStrings;}
 
+        // decompress saved local level string as shown in PlayLayer::init
         std::string levelString = ZipUtils::decompressString(level->m_levelString, false, 11);
 
         std::stringstream stream(levelString);
         std::string object;
 
         std::getline(stream, object, ';');
-
         while (std::getline(stream, object, ';')) {
             if (isStartPos(object)) {
                 auto x = getObjectX(object);
@@ -133,6 +132,7 @@ namespace sp_link {
         std::string object;
         std::string newString;
 
+        // keep level settings
         std::getline(stream, newString, ';');
         newString += ';';
 
@@ -164,15 +164,13 @@ namespace sp_link {
         return level->m_originalLevel.value() == serverID;
     }
 
-    void editLinked(int serverID) {
-        Loader::get()->queueInMainThread(
-            [serverID]() {
-                auto localLevel = getLinkedLevel(serverID);
-                if (!localLevel) {return;}
-                auto layer = EditLevelLayer::create(localLevel);
-                pendingReturnID = serverID;
-                layer->onEdit(nullptr);
-            });
+    bool editLinked(int serverID) {
+        auto localLevel = getLinkedLevel(serverID);
+        if (!localLevel) {return false;}
+        auto layer = EditLevelLayer::create(localLevel);
+        pendingReturnID = serverID;
+        layer->onEdit(nullptr);
+        return true;
     }
 
     void returnToServer(GJGameLevel*& level) {

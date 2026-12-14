@@ -71,14 +71,6 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
         menu->updateLayout();
         return true;
     }
-
-    void onEnterTransitionDidFinish() {
-        LevelInfoLayer::onEnterTransitionDidFinish();
-        if (!sp_link::enteringLinkedEditor) {return;}
-        sp_link::enteringLinkedEditor = false;
-        int serverID = m_level->m_levelID.value();
-        sp_link::editLinked(serverID);
-    }
 };
 
 class $modify(SPPauseLayer, PauseLayer) {
@@ -123,18 +115,43 @@ class $modify(SPPauseLayer, PauseLayer) {
 
 class $modify(SPGameManager, GameManager) {
 
-    static void onModify(auto& self) {
-        (void)self.setHookPriorityPre("GameManager::returnToLastScene", Priority::First);
+    struct Fields {
+        bool suppressMenuMusic = false;
+    };
+
+    // only called by PlayLayer::onQuit and EditorPauseLayer::onExitEditor after cleanup is done
+    void returnToLastScene(GJGameLevel* level) {
+        if (sp_link::enteringLinkedEditor) {
+            sp_link::enteringLinkedEditor = false;
+            // if entering linked we can replace the scene transition with our own 
+            // and EditLevelLayer::onEdit handles the replacement
+            if (sp_link::editLinked(level->m_levelID.value())) {
+                m_fields->suppressMenuMusic = true;
+                return;
+            }
+        }
+        else if (sp_link::pendingReturnID != -1) {
+            // if returning from editor we still want returnToLastScene to handle it 
+            // but we want it to execute based on our pending server level instead
+            sp_link::returnToServer(level);
+        }
+        GameManager::returnToLastScene(level);
     }
 
-    void returnToLastScene(GJGameLevel* level) {
-        if (sp_link::pendingReturnID != -1) {sp_link::returnToServer(level);}
-        GameManager::returnToLastScene(level);
+    // PlayLayer::onQuit calls fadeInMenuMusic as the last step after returnToLastScene
+    // but we dont want that if entering the editor
+    void fadeInMenuMusic() {
+        if (m_fields->suppressMenuMusic) {
+            m_fields->suppressMenuMusic = false;
+            return;
+        }
+        GameManager::fadeInMenuMusic();
     }
 };
 
 class $modify(SPPlayLayer, PlayLayer) {
 
+    // other hooks should operate based on the new level or levelString that this mod subs in
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayLayer::init", Priority::First);
         (void)self.setHookPriorityPre("PlayLayer::prepareCreateObjectsFromSetup", Priority::First);
@@ -146,7 +163,7 @@ class $modify(SPPlayLayer, PlayLayer) {
     }
 
     void prepareCreateObjectsFromSetup(std::string& levelString) {
-        if (!m_level->isPlatformer()) {
+        if (m_level->m_levelType != GJLevelType::Editor && !m_level->isPlatformer()) {
             int serverID = m_level->m_levelID.value();
             auto localLevel = sp_link::getLinkedLevel(serverID);
             if (serverID > 0 && localLevel) {
@@ -170,8 +187,8 @@ class $modify(SPBaseGameLayer, GJBaseGameLayer) {
 
     CCArray* getStartPosObjectsForCurrentMode() {
         if (m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode &&
-            Mod::get()->getSettingValue<bool>("normal-mode-sp")) {
-                
+                Mod::get()->getSettingValue<bool>("normal-mode-sp")) {
+    
             auto startPosObjects = CCArray::create();
             for (auto startPos : CCArrayExt<StartPosObject*>(m_startPosObjects)) {
                 if (startPos->m_startSettings->m_online) {

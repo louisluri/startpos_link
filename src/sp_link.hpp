@@ -44,7 +44,7 @@ namespace sp_link {
 
     bool isCopy(GJGameLevel* level, int serverID);
 
-    void editLinked(int serverID);
+    bool editLinked(int serverID);
 
     void returnToServer(GJGameLevel*& level);
 }

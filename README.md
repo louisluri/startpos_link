@@ -1,7 +1,5 @@
 # StartPos Link
 
-![StartPos Link Logo](logo.png)
-
 A lightweight mod that allows you to use and edit custom start positions in online levels.
 
 Link a local custom level to any online level and import its startpos objects when the online level starts. Play from start positions and play from zero on the server copy without leaving the level!
