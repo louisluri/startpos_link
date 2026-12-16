@@ -46,7 +46,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
             CircleBaseSize::Medium);
 
         sprite->setID("sp-link-icon"_spr);
-        sprite->setTopRelativeScale(1.1f);
+        sprite->setTopRelativeScale(1.2f);
 
         auto button = Button::createWithNode(sprite, 
             [this](Button* sender) {
@@ -59,7 +59,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
                         CircleBaseSize::Medium);
 
                     sprite->setID("sp-link-icon"_spr);
-                    sprite->setTopRelativeScale(1.1f);
+                    sprite->setTopRelativeScale(1.2f);
                     button->setDisplayNode(sprite);
                 };
                 popup->show();
