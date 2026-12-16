@@ -101,24 +101,26 @@ namespace sp_link {
         unlinkButton->setPosition(175, 25);
         bottomMenu->addChild(unlinkButton);
 
-        auto copySprite = CCSprite::createWithSpriteFrameName("GJ_duplicateBtn_001.png");
-        copySprite->setID("create-copy-sprite"_spr);
-        copySprite->setScale(0.7f);
+        if (Mod::get()->getSettingValue<bool>("copy-hack")) {
+            auto copySprite = CCSprite::createWithSpriteFrameName("GJ_duplicateBtn_001.png");
+            copySprite->setID("create-copy-sprite"_spr);
+            copySprite->setScale(0.7f);
 
-        auto copyButton = Button::createWithNode(copySprite,
-            [this](Button*) {
-                auto popup = createQuickPopup("Copy Level",
-                    "Create a local copy of this level and link it?", "Cancel", "Copy",
-                    [self = Ref<LocalLevelSelector>(this)](FLAlertLayer* popup, bool confirmed) {
-                        if (!confirmed) {return;}
-                        self->onCopy();
-                    });
-                popup->setID("copy-confirmation-popup"_spr);
-            });
+            auto copyButton = Button::createWithNode(copySprite,
+                [this](Button*) {
+                    auto popup = createQuickPopup("Copy Level",
+                        "Create a local copy of this level and link it?", "Cancel", "Copy",
+                        [self = Ref<LocalLevelSelector>(this)](FLAlertLayer* popup, bool confirmed) {
+                            if (!confirmed) {return;}
+                            self->onCopy();
+                        });
+                    popup->setID("copy-confirmation-popup"_spr);
+                });
 
-        copyButton->setID("create-copy-button"_spr);
-        copyButton->setPosition(320, 25);
-        bottomMenu->addChild(copyButton);
+            copyButton->setID("create-copy-button"_spr);
+            copyButton->setPosition(320, 25);
+            bottomMenu->addChild(copyButton);
+        }
 
         if (Mod::get()->getSettingValue<bool>("editor-shortcut")) {
             editSprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");

@@ -144,7 +144,7 @@ namespace sp_link {
     }
 
     void LocalLevelSelector::onClose(CCObject* sender) {
-        if (uponClose) {uponClose();}
+        if (beforeClose) {beforeClose();}
         Popup::onClose(sender);
     }
 
@@ -152,6 +152,8 @@ namespace sp_link {
         auto serverLevel = GameLevelManager::get()->getSavedLevel(serverID);
         auto localLevel = GameLevelManager::get()->createNewLevel();
         localLevel->copyLevelInfo(serverLevel);
+        // m_originalLevel is not set within copyLevelInfo, 
+        // but should be set for identifying copys
         localLevel->m_originalLevel = serverLevel->m_levelID;
         
         loadFolders();

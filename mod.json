@@ -7,15 +7,14 @@
 		"ios": "2.2091"
 	},
 	"id": "louiegmd.startpos_link",
-	"name": "Startpos Link",
+	"name": "StartPos Link",
 	"version": "v1.0.0",
 	"developer": "louiegmd",
-	"description": "A lightweight mod that allows you to use and edit custom start positions in online levels.",
+	"description": "A lightweight mod that allows you play from custom start positions in online levels without modifying the level.",
 	"tags": ["gameplay", "utility", "enhancement"],
 	"license": "MIT",
 	"links": {
-		"source": "https://github.com/louisluri/startpos_link",
-		"community": "https://discord.gg/HYbt6H9Jdk"
+		"source": "https://github.com/louisluri/startpos_link"
 	},
 	"issues": {
 		"info": "Report bugs or request features on GitHub.",
@@ -53,6 +52,12 @@
 		"editor-shortcut": {
             "name": "Editor Shortcut",
             "description": "Adds a editor button to the pause menu and startpos link menu of the linked online level. Once in editor, pressing save and play will play the online level and reload your new start positions. Save and exit or exit will return you to the online level page",
+            "type": "bool",
+            "default": true
+        },
+		"copy-hack": {
+            "name": "Copy Hack",
+            "description": "Adds the copy and link button to every online levels link menu. Can copy any level with no password required.",
             "type": "bool",
             "default": true
         }

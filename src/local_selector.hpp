@@ -56,6 +56,6 @@ namespace sp_link {
 
         void onClose(CCObject* sender) override;
 
-        std::function<void()> uponClose;
+        std::function<void()> beforeClose;
     };
 }

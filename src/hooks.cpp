@@ -53,7 +53,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
                 int serverID = m_level->m_levelID.value();
                 auto popup = sp_link::LocalLevelSelector::create(serverID);
                 
-                popup->uponClose = [button = Ref<Button>(sender), serverID]() {
+                popup->beforeClose = [button = Ref<Button>(sender), serverID]() {
                     auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
                         sp_link::hasLink(serverID) ? CircleBaseColor::Green : CircleBaseColor::Gray,
                         CircleBaseSize::Medium);
@@ -186,8 +186,8 @@ class $modify(SPPlayLayer, PlayLayer) {
 class $modify(SPBaseGameLayer, GJBaseGameLayer) {
 
     CCArray* getStartPosObjectsForCurrentMode() {
-        if (m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode &&
-                Mod::get()->getSettingValue<bool>("normal-mode-sp")) {
+        if (Mod::get()->getSettingValue<bool>("normal-mode-sp") &&
+            m_level->m_levelType != GJLevelType::Editor && !m_isPracticeMode) {
     
             auto startPosObjects = CCArray::create();
             for (auto startPos : CCArrayExt<StartPosObject*>(m_startPosObjects)) {

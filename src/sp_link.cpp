@@ -55,6 +55,22 @@ namespace sp_link {
         return findLocalLevel(entry->second);
     }
 
+    std::string getServerName(int serverID) {
+        auto level = GameLevelManager::get()->getSavedLevel(serverID);
+        if (!level) {return "Unknown Level";}
+        return level->m_levelName.c_str();
+    }
+
+    std::string getServerName(std::string serverID) {
+        auto result = numFromString<int>(serverID);
+        return result.isOk() ? getServerName(result.unwrap()) : "Unknown Level";
+    }
+
+    bool isCopy(GJGameLevel* level, int serverID) {
+        if (!level) {return false;}
+        return level->m_originalLevel.value() == serverID;
+    }
+
     bool isStartPos(const std::string& object) {
         std::stringstream properties(object);
         std::string key;
@@ -63,10 +79,10 @@ namespace sp_link {
         while (std::getline(properties, key, ',') && std::getline(properties, value, ',')) {
             if (key == "1") {return value == "31";}
         }
-
         return false;
     }
 
+    // using std::optional to handle failed numFromString calls
     std::optional<float> getObjectX(const std::string& object) {
         std::stringstream properties(object);
         std::string key;
@@ -80,7 +96,6 @@ namespace sp_link {
                 return x;
             }
         }
-
         return std::nullopt;
     }
 
@@ -90,14 +105,14 @@ namespace sp_link {
 
         float maxX = 0.f;
 
+        // skip settings
         std::getline(stream, object, ';');
         while (std::getline(stream, object, ';')) {
             auto x = getObjectX(object);
-            if (x && *x > maxX) {
-                maxX = *x;
+            if (x && x.value() > maxX) {
+                maxX = x.value();
             }
         }
-
         return maxX;
     }
 
@@ -112,15 +127,15 @@ namespace sp_link {
         std::stringstream stream(levelString);
         std::string object;
 
+        // skip settings
         std::getline(stream, object, ';');
         while (std::getline(stream, object, ';')) {
             if (isStartPos(object)) {
                 auto x = getObjectX(object);
-                if (!x || *x > maxX) {continue;}
+                if (!x || x.value() > maxX) {continue;}
                 startPosStrings.push_back(object);
             }
         }
-
         return startPosStrings;
     }
 
@@ -144,24 +159,7 @@ namespace sp_link {
         for (const auto& startPos : startPosStrings) {
             newString += startPos + ';';
         }
-
         levelString = std::move(newString);
-    }
-
-    std::string getServerName(int serverID) {
-        auto level = GameLevelManager::get()->getSavedLevel(serverID);
-        if (!level) {return "Unknown Level";}
-        return level->m_levelName.c_str();
-    }
-
-    std::string getServerName(std::string serverID) {
-        auto result = numFromString<int>(serverID);
-        return result.isOk() ? getServerName(result.unwrap()) : "Unknown Level";
-    }
-
-    bool isCopy(GJGameLevel* level, int serverID) {
-        if (!level) {return false;}
-        return level->m_originalLevel.value() == serverID;
     }
 
     bool editLinked(int serverID) {

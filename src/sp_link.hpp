@@ -29,6 +29,11 @@ namespace sp_link {
 
     GJGameLevel* getLinkedLevel(int serverID);
 
+    std::string getServerName(int serverID);
+    std::string getServerName(std::string serverID);
+
+    bool isCopy(GJGameLevel* level, int serverID);
+
     bool isStartPos(const std::string& object);
 
     std::optional<float> getObjectX(const std::string& object);
@@ -38,11 +43,6 @@ namespace sp_link {
     std::vector<std::string> getStartPosStrings(GJGameLevel* level, float maxX);
 
     void replaceStartPosStrings(std::string& levelString, GJGameLevel* localLevel);
-
-    std::string getServerName(int serverID);
-    std::string getServerName(std::string serverID);
-
-    bool isCopy(GJGameLevel* level, int serverID);
 
     bool editLinked(int serverID);
 
