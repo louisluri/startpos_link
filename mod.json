@@ -8,7 +8,7 @@
 	},
 	"id": "louiegmd.startpos_link",
 	"name": "StartPos Link",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "louiegmd",
 	"description": "A lightweight mod that allows you play from custom start positions in online levels without modifying the level.",
 	"tags": ["gameplay", "utility", "enhancement"],
