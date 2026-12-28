@@ -157,9 +157,9 @@ class $modify(SPPlayLayer, PlayLayer) {
         (void)self.setHookPriorityPre("PlayLayer::prepareCreateObjectsFromSetup", Priority::First);
     }
 
-    bool init(GJGameLevel* level, bool dont_create_objects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (sp_link::pendingReturnID != -1) {sp_link::returnToServer(level);}
-        return PlayLayer::init(level, dont_create_objects);
+        return PlayLayer::init(level, dontCreateObjects);
     }
 
     void prepareCreateObjectsFromSetup(std::string& levelString) {
