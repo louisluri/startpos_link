@@ -41,7 +41,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
 
         auto menu = getChildByID("left-side-menu");
 
-        auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
+        auto sprite = CircleButtonSprite::createWithSprite("sp_link.png"_spr, 1.0f,
             sp_link::hasLink(m_level->m_levelID.value()) ? CircleBaseColor::Green : CircleBaseColor::Gray,
             CircleBaseSize::Medium);
 
@@ -54,7 +54,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
                 auto popup = sp_link::LocalLevelSelector::create(serverID);
                 
                 popup->beforeClose = [button = Ref<Button>(sender), serverID]() {
-                    auto sprite = CircleButtonSprite::createWithSprite("logo.png"_spr, 1.0f,
+                    auto sprite = CircleButtonSprite::createWithSprite("sp_link.png"_spr, 1.0f,
                         sp_link::hasLink(serverID) ? CircleBaseColor::Green : CircleBaseColor::Gray,
                         CircleBaseSize::Medium);
 
@@ -94,11 +94,11 @@ class $modify(SPPauseLayer, PauseLayer) {
         sprite->setID("edit-linked-copy-sprite"_spr);
         sprite->setScale(0.788f);
 
-        auto logo = CCSprite::create("logo.png"_spr);
+        auto logo = CCSprite::create("sp_link.png"_spr);
         logo->setID("sp-link-logo"_spr);
         logo->setScale(0.788f);
         logo->setPosition(sprite->getContentSize() / 2);
-        sprite->addChild(logo, 1);
+        sprite->addChild(logo);
 
         auto button = Button::createWithNode(sprite, 
             [this](Button* sender) {
@@ -106,8 +106,8 @@ class $modify(SPPauseLayer, PauseLayer) {
                 PauseLayer::onQuit(sender);
             });
 
-        button->setID("edit-linked-copy-button"_spr);
-        menu->addChild(button, -1);
+        button->setID("edit-linked-button"_spr);
+        menu->insertBefore(button, menu->getChildByID("practice-button"));
 
         menu->updateLayout();
     }

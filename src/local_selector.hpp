@@ -10,17 +10,13 @@
 using namespace geode::prelude;
 
 namespace sp_link {
-
     class LocalLevelSelector : public Popup {
-
     protected:
         int serverID;
         int selectedFolder = 0;
-
         std::vector<int> folders;
 
         Label* folderLabel = nullptr;
-
         ScrollLayer* scroll = nullptr;
 
         Button* unlinkButton = nullptr;
@@ -42,20 +38,13 @@ namespace sp_link {
 
         // FUNC
         void refreshList();
-
         void loadFolders();
-
         void updateFolderLabel();
-
         void changeFolder(int direction);
-
         void onCopy();
-
     public:
         static LocalLevelSelector* create(int serverID);
-
         void onClose(CCObject* sender) override;
-
         std::function<void()> beforeClose;
     };
 }

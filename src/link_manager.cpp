@@ -5,7 +5,6 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/ui/General.hpp>
-#include <Geode/utils/general.hpp>
 
 using namespace geode::prelude;
 
@@ -118,7 +117,7 @@ namespace sp_link {
         background->setID(rowID + "-background");
         background->ignoreAnchorPointForPosition(false);
         background->setPosition(row->getPosition());
-        scroll->m_contentLayer->addChild(background, -1);
+        scroll->m_contentLayer->addChild(background);
 
         auto separator = CCLayerColor::create(ccc4(255, 255, 255, 35), 300.f, 1.f);
         separator->setID(rowID + "-separator");

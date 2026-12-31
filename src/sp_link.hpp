@@ -9,7 +9,6 @@
 using namespace geode::prelude;
 
 namespace sp_link {
-
     extern int pendingReturnID;
     
     using LevelLinks = std::map<std::string, std::string>;

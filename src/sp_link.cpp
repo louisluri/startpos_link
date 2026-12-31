@@ -1,7 +1,6 @@
 #include "sp_link.hpp"
 
 #include <sstream>
-#include <cmath>
 
 #include <Geode/Geode.hpp>
 #include <Geode/utils/general.hpp>

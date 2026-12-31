@@ -1,5 +1,5 @@
 {
-	"geode": "6.1.0",
+	"geode": "6.2.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -10,7 +10,7 @@
 	"name": "StartPos Link",
 	"version": "v1.0.1",
 	"developer": "louiegmd",
-	"description": "A lightweight mod that allows you play from custom start positions in online levels without modifying the level.",
+	"description": "Allows you play from custom start positions in online levels without modifying the level.",
 	"tags": ["gameplay", "utility", "enhancement"],
 	"license": "MIT",
 	"links": {
@@ -25,7 +25,7 @@
 	},
 	"resources": {
         "sprites": [
-            "resources/logo.png"
+            "resources/sp_link.png"
         ]
     },
 	"settings": {

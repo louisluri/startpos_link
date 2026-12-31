@@ -2,7 +2,6 @@
 #include "sp_link.hpp"
 
 #include <algorithm>
-#include <vector>
 
 #include <Geode/Geode.hpp>
 #include <Geode/ui/General.hpp>
@@ -84,7 +83,7 @@ namespace sp_link {
 
         unlinkButton->setEnabled(linkSaved);
         auto unlinkColor = linkSaved ? ccc3(255, 255, 255) : ccc3(100, 100, 100);
-        unlinkSprite->m_BGSprite->setColor(unlinkColor);
+        unlinkSprite->m_bgSprite->setColor(unlinkColor);
         unlinkSprite->m_label->setColor(unlinkColor);
 
         scroll->scrollToTop();
@@ -152,8 +151,7 @@ namespace sp_link {
         auto serverLevel = GameLevelManager::get()->getSavedLevel(serverID);
         auto localLevel = GameLevelManager::get()->createNewLevel();
         localLevel->copyLevelInfo(serverLevel);
-        // m_originalLevel is not set within copyLevelInfo, 
-        // but should be set for identifying copys
+        // m_originalLevel is usually assigned outside copyLevelInfo
         localLevel->m_originalLevel = serverLevel->m_levelID;
         
         loadFolders();
