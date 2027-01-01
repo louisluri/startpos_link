@@ -40,6 +40,7 @@ class $modify(SPLevelInfoLayer, LevelInfoLayer) {
         }
 
         auto menu = getChildByID("left-side-menu");
+        if (!menu) {return true;}
 
         auto sprite = CircleButtonSprite::createWithSprite("sp_link.png"_spr, 1.0f,
             sp_link::hasLink(m_level->m_levelID.value()) ? CircleBaseColor::Green : CircleBaseColor::Gray,
@@ -89,6 +90,7 @@ class $modify(SPPauseLayer, PauseLayer) {
         if (!sp_link::getLinkedLevel(serverID)) {return;}
 
         auto menu = getChildByIDRecursive("center-button-menu");
+        if (!menu) {return;}
 
         auto sprite = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
         sprite->setID("edit-linked-copy-sprite"_spr);
@@ -107,8 +109,14 @@ class $modify(SPPauseLayer, PauseLayer) {
             });
 
         button->setID("edit-linked-button"_spr);
-        menu->insertBefore(button, menu->getChildByID("practice-button"));
 
+        if (auto* pButton = menu->getChildByID("practice-button")) {
+            menu->insertBefore(button, pButton);
+        }
+        else {
+            menu->addChild(button, -1);
+        }
+        
         menu->updateLayout();
     }
 };

@@ -28,7 +28,7 @@ namespace sp_link {
         float rowHeight = 35.f;
         float headerHeight = 25.f;
 
-        // GUI
+        // UI
         bool init(int serverID);
 
         void addLevelGroup(const std::string& title, const std::vector<GJGameLevel*>& levels,

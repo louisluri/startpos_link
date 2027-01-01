@@ -1,3 +1,7 @@
+# v1.0.2
+
+- Fixed the editor shortcut button for lower resolutions
+
 # v1.0.0
 
 - Initial release!
